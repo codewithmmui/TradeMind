@@ -109,7 +109,11 @@ class TradeInput(BaseModel):
         if not isinstance(value, str):
             return value
         cleaned = value.strip()
-        return cleaned.upper() if info.field_name == "symbol" else cleaned.lower()
+        if info.field_name == "side":
+            return cleaned.lower()
+        if not cleaned.isascii():
+            raise ValueError("Use an ASCII NSE ticker symbol")
+        return cleaned.upper()
 
     @field_validator("opened_at", "closed_at", mode="before")
     @classmethod
