@@ -12,7 +12,8 @@ permissions:
 
 jobs:
   dispatch:
-    if: github.event.head_commit.message == 'ci: dispatch the Stage 8 weekly report once'
+    if: >-
+      github.event.head_commit.message == 'ci: dispatch the Stage 8 weekly report once'
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     steps:
