@@ -4,14 +4,15 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi.encoders import jsonable_encoder
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
-from sqlalchemy import func
 from sqlalchemy.engine import Engine
 from sqlmodel import Session, select
 from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import UploadFile
 
+from .analytics import calculate_metrics
 from .csv_import import MAX_CSV_BYTES, TradeCSVError, parse_trade_csv
 from .db import (
     DEMO_TOKEN_HASH,
@@ -24,6 +25,7 @@ from .db import (
     token_hash,
 )
 from .models import Source, Trade, TradeInput
+from .patterns import detect_patterns
 
 JOURNAL_COOKIE = "trademind_journal"
 MAX_MULTIPART_BYTES = MAX_CSV_BYTES + 64 * 1024
@@ -93,22 +95,42 @@ def create_app(database_path: Path | None = None, *, live_demo: bool | None = No
     def health() -> dict:
         return {"status": "ok"}
 
-    @app.get("/", response_class=HTMLResponse)
-    def dashboard(request: Request, added: int | None = None) -> Response:
+    def read_trades(request: Request) -> tuple[list[Trade], bool]:
         with Session(engine) as session:
             owner, preview = visible_journal(session, request)
-            trade_count = session.exec(
-                select(func.count()).select_from(Trade).where(Trade.journal_id == owner)
-            ).one()
+            trades = session.exec(select(Trade).where(Trade.journal_id == owner)).all()
+        return list(trades), preview
+
+    @app.get("/", response_class=HTMLResponse)
+    def dashboard(request: Request, added: int | None = None) -> Response:
+        trades, preview = read_trades(request)
+        metrics = calculate_metrics(trades)
+        flags = detect_patterns(trades)
+        symbols = {trade.trade_id: trade.symbol for trade in trades}
         return TEMPLATES.TemplateResponse(
             request=request,
             name="dashboard.html",
+            headers={"Cache-Control": "private, no-store"},
             context={
-                "trade_count": trade_count,
+                "metrics": metrics,
+                "flags": flags,
+                "symbols": symbols,
                 "preview": preview,
                 "live_demo": live_demo,
                 "added": added,
             },
+        )
+
+    @app.get("/api/analytics")
+    def analytics(request: Request, response: Response) -> dict:
+        trades, preview = read_trades(request)
+        response.headers["Cache-Control"] = "private, no-store"
+        return jsonable_encoder(
+            {
+                "metrics": calculate_metrics(trades),
+                "flags": detect_patterns(trades),
+                "preview": preview,
+            }
         )
 
     @app.post("/trades/import")

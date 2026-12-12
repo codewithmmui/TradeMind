@@ -77,4 +77,31 @@ def test_manual_trade_api_uses_shared_validation(tmp_path: Path):
         result = client.post("/api/trades", headers=ORIGIN, json=trade)
         assert result.status_code == 201
         assert result.json()["id"] > 0
-        assert "1 closed trades" in client.get("/").text
+        assert "1 closed trade" in client.get("/").text
+
+
+def test_analytics_reads_only_the_current_journal_and_exposes_flag_reasons(tmp_path: Path):
+    app = create_app(tmp_path / "test.db")
+    with TestClient(app) as client, TestClient(app) as visitor:
+        shared = visitor.get("/api/analytics")
+        assert shared.headers["cache-control"] == "private, no-store"
+        assert shared.json()["preview"]
+        assert shared.json()["metrics"]["trade_count"] == 300
+        assert {flag["pattern"] for flag in shared.json()["flags"]} == {
+            "revenge_trading",
+            "overtrading",
+            "early_exit",
+            "loss_holding",
+            "position_size_creep",
+            "tilt_streak",
+        }
+        assert all(flag["reason"] for flag in shared.json()["flags"])
+
+        assert upload(client, CSV_HEADER + VALID_ROW).status_code == 303
+        personal = client.get("/api/analytics").json()
+        assert not personal["preview"]
+        assert personal["metrics"]["trade_count"] == 1
+        assert personal["metrics"]["net_pnl_paise"] == 2985
+        assert personal["metrics"]["profit_factor_unbounded"]
+        assert personal["flags"] == []
+        assert visitor.get("/api/analytics").json()["metrics"]["trade_count"] == 300
