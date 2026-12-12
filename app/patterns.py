@@ -1,4 +1,4 @@
-from bisect import bisect_left, bisect_right
+from bisect import bisect_left, bisect_right, insort
 from collections import deque
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
@@ -49,6 +49,7 @@ def _entry_flags(entries: list[Trade], closes: list[Trade]) -> list[Flag]:
     realized_losses = [trade for trade in closes if trade.pnl_paise < 0]
     loss_times = [trade.closed_at for trade in realized_losses]
     streak: list[Trade] = []
+    streak_sizes: list[int] = []
     next_close = 0
     tilt_flagged = False
 
@@ -85,12 +86,15 @@ def _entry_flags(entries: list[Trade], closes: list[Trade]) -> list[Flag]:
             next_close += 1
             if closed.pnl_paise < 0:
                 streak.append(closed)
+                insort(streak_sizes, closed.entry_notional_paise)
             else:
                 streak.clear()
+                streak_sizes.clear()
                 tilt_flagged = False
 
         if len(streak) >= CREEP_MIN_LOSSES:
-            baseline = median(loss.entry_notional_paise for loss in streak)
+            middle = len(streak_sizes) // 2
+            baseline = (streak_sizes[(len(streak_sizes) - 1) // 2] + streak_sizes[middle]) / 2
             if notional * 100 >= baseline * CREEP_PERCENT:
                 flags.append(
                     Flag(

@@ -146,3 +146,17 @@ def test_break_even_close_resets_both_streak_detectors():
     history = prior_losses(3) + [flat, candidate]
     assert not is_flagged(Pattern.SIZE_CREEP, history, 100)
     assert not is_flagged(Pattern.TILT, history, 100)
+
+
+def test_creep_keeps_the_median_of_an_unordered_odd_loss_streak():
+    losses = [
+        trade(1, MORNING, f"{MONDAY}T10:01", entry=20_000, exit=19_900),
+        trade(2, MORNING, f"{MONDAY}T10:02", entry=10_000, exit=9_900),
+        trade(3, MORNING, f"{MONDAY}T10:03", entry=40_000, exit=39_900),
+    ]
+    candidate = trade(100, f"{MONDAY}T11:00", CLOSE, entry=25_000, exit=26_000)
+    flag = next(
+        flag for flag in detect_patterns([candidate, *losses]) if flag.pattern == Pattern.SIZE_CREEP
+    )
+    assert flag.values["median_loss_notional_paise"] == 20_000
+    assert flag.related_trade_ids == (1, 2, 3)
