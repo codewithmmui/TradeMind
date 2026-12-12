@@ -60,6 +60,8 @@
 
 **Pre-merge fix.** Updated the development dependencies to use Starlette's supported HTTPX2 TestClient backend. All 17 tests passed with warnings treated as errors. [TestClient fix](https://github.com/codewithmmui/TradeMind/commit/eae5c9d6d61e74158d93fccf2c73fc96952b41ea)
 
+**Core merged to main.** [Squash commit `b1d61eb9dc9a6b546d710038978c6b520fa32be0`](https://github.com/codewithmmui/TradeMind/commit/b1d61eb9dc9a6b546d710038978c6b520fa32be0)
+
 ## 4. Test
 
 Pending.
