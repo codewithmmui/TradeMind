@@ -39,6 +39,15 @@ python -m playwright install chromium
 pytest -W error e2e
 ```
 
+Run the review checks with the optional tool dependencies.
+
+```sh
+python -m pip install -e '.[dev,review]'
+mypy --disallow-untyped-defs app sample_data
+bandit -r app sample_data
+pip-audit --local
+```
+
 ## Coding conventions
 
 - Use Ruff formatting, clear names, and type annotations on public functions. Keep route handlers thin and analytics pure. Reuse input validation across import, demo loading, and manual entry.
