@@ -1,0 +1,55 @@
+name: Stage 6 documentation verification
+
+on:
+  push:
+    branches: [docs/stage-6]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OPENAI_API_KEY: ""
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Run quickstart from a clean clone
+        run: |
+          cd "$RUNNER_TEMP"
+          git clone --branch docs/stage-6 https://github.com/codewithmmui/TradeMind.git
+          cd TradeMind
+          git checkout --detach "$GITHUB_SHA"
+          python3.12 -m venv .venv
+          .venv/bin/python -m pip install .
+          .venv/bin/python -m uvicorn app.main:app > "$RUNNER_TEMP/quickstart.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          curl --fail --silent --show-error --retry 15 --retry-connrefused http://127.0.0.1:8000/healthz
+          curl --fail --silent --show-error http://127.0.0.1:8000/ | grep -F '300 closed trades'
+          .venv/bin/python -m pip install -e '.[dev,e2e,review]'
+          .venv/bin/python -m playwright install --with-deps chromium
+          .venv/bin/python -m e2e.capture_screenshots --output "$RUNNER_TEMP/screenshots"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: trademind-demo-screenshots
+          path: ${{ runner.temp }}/screenshots/*.png
+          if-no-files-found: error
+      - name: Run the documented Docker build and container
+        run: |
+          cd "$RUNNER_TEMP/TradeMind"
+          docker build -t trademind .
+          docker run -d --rm --name trademind-docs -p 127.0.0.1:8000:8000 --mount type=volume,source=trademind-data,target=/data trademind
+          trap 'docker stop trademind-docs >/dev/null 2>&1 || true' EXIT
+          curl --fail --silent --show-error --retry 15 --retry-connrefused http://127.0.0.1:8000/healthz
+          curl --fail --silent --show-error http://127.0.0.1:8000/ | grep -F '300 closed trades'
+          test "$(docker exec trademind-docs id -u)" = 10001
+          docker exec trademind-docs test -s /data/trademind.db
