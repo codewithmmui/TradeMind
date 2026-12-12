@@ -78,6 +78,8 @@
 
 **Dashboard and coach review.** Codex reviewed `0d1e4fe` and reported no findings. The PR had no inline review threads. [PR #3](https://github.com/codewithmmui/TradeMind/pull/3) · [Review receipt](https://github.com/codewithmmui/TradeMind/pull/3#issuecomment-7649973168)
 
+**Dashboard and coach merged to main.** [Squash commit `01ff17c22f99d40740ab75bbb84bc09f3c8a4d08`](https://github.com/codewithmmui/TradeMind/commit/01ff17c22f99d40740ab75bbb84bc09f3c8a4d08)
+
 ## 4. Test
 
 Pending.
