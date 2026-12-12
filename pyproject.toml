@@ -26,6 +26,7 @@ dev = [
 ]
 
 [tool.setuptools]
+include-package-data = false
 packages = ["app", "sample_data"]
 
 [tool.setuptools.package-data]
