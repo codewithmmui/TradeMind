@@ -114,6 +114,8 @@
 
 **Verification and decisions.** The 5,000-trade mixed workload took 0.479 seconds end to end and the loss-streak workload dropped from 4.805 to 0.509 seconds. The five-trade metrics matched the hand calculation, and all six detector rules matched the Stage 2 plan. The unit and integration suite passed 112 tests at 99.10% overall line coverage. The CI workflow now runs all three review tools on pushes and PRs.
 
+**Pull request and review.** [PR #5](https://github.com/codewithmmui/TradeMind/pull/5) is open on `review/stage-5`. The push workflow passed the audit and headless Chromium checks. [Passing CI run](https://github.com/codewithmmui/TradeMind/actions/runs/48965495685) · [Codex review request](https://github.com/codewithmmui/TradeMind/pull/5#issuecomment-7650297485)
+
 ## 6. Document
 
 Pending.
