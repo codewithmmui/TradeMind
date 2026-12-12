@@ -4,49 +4,40 @@ TradeMind is an educational trading journal for retail swing traders in NSE equi
 
 ## Repository layout
 
-- `app/` contains FastAPI routes, SQLModel tables, SQLite persistence, CSV validation, pandas analytics, detector rules, and coach code.
-- `app/templates/` and `app/static/` contain Jinja2 pages, styles, and dashboard charts.
-- `tests/` contains unit and TestClient integration tests. `e2e/` contains the Playwright smoke test.
-- `sample_data/` contains the synthetic CSV and its generator.
-- `docs/` contains the [implementation plan](docs/plan.md) and [stage evidence](docs/evidence-pack.md).
-- `.github/workflows/` contains CI and the scheduled synthetic-data report once those workflows land.
+- `app/` contains FastAPI routes, shared trade and CSV validation, SQLModel tables, SQLite persistence, analytics, detectors, and the template and OpenAI coaches.
+- `app/templates/` and `app/static/` contain Jinja2 pages, CSS, dashboard JavaScript, and the pinned Chart.js bundle with its licence.
+- `tests/` contains unit and TestClient integration tests. `e2e/` contains the Playwright smoke test and demo screenshot capture.
+- `sample_data/` contains the 300-trade synthetic CSV and its deterministic generator.
+- `docs/` contains the [plan](docs/plan.md), [user guide](docs/user-guide.md), [review findings](docs/review.md), [evidence pack](docs/evidence-pack.md), and screenshots.
+- `.github/workflows/ci.yml` runs lint, tests, typing, security checks, and the Chromium smoke journey.
+- `pyproject.toml` declares runtime dependencies and the `dev`, `e2e`, and `review` extras. `Dockerfile` and `.dockerignore` describe the container build.
+- `README.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `LICENSE`, and `.env.example` cover project use, contributing, changes, licensing, and environment settings.
 
 ## Local checks
 
-Use Python 3.12 from the repository root.
+Use Python 3.12 from the repository root. The local server uses SQLite in `trademind.db` by default.
 
 ```sh
 python3.12 -m venv .venv
-source .venv/bin/activate
-python -m pip install -e '.[dev]'
-uvicorn app.main:app --reload
+.venv/bin/python -m pip install .
+.venv/bin/python -m uvicorn app.main:app
 ```
+
+Run the same [checks documented in the README](README.md#testing-and-ci) before opening a PR.
 
 ```sh
-ruff check .
-ruff format --check .
-pytest
-pytest -W error --cov=app --cov-report=term-missing --cov-fail-under=85
+.venv/bin/python -m pip install -e '.[dev,e2e,review]'
+.venv/bin/python -m ruff check .
+.venv/bin/python -m ruff format --check .
+.venv/bin/python -m pytest -W error --cov=app --cov-report=term-missing --cov-precision=2 --cov-fail-under=85
+.venv/bin/python -m mypy --disallow-untyped-defs app sample_data
+.venv/bin/python -m bandit -r app sample_data
+.venv/bin/python -m pip_audit --local
+.venv/bin/python -m playwright install chromium
+.venv/bin/python -m pytest -W error e2e
 ```
 
-CI gates overall application line coverage at 85%. Keep analytics and detector modules at or above 80% each. Use a temporary SQLite database for integration tests, and mock the OpenAI API in the automated suite.
-
-Install Chromium and run the browser smoke test separately.
-
-```sh
-python -m pip install -e '.[dev,e2e]'
-python -m playwright install chromium
-pytest -W error e2e
-```
-
-Run the review checks with the optional tool dependencies.
-
-```sh
-python -m pip install -e '.[dev,review]'
-mypy --disallow-untyped-defs app sample_data
-bandit -r app sample_data
-pip-audit --local
-```
+CI enforces at least 85% overall application line coverage. Keep analytics and detector modules at or above 80% each. Use a temporary SQLite database for tests and mock the OpenAI API. Use `e2e.capture_screenshots` with a local synthetic preview and template mode when refreshing the verified PNGs.
 
 ## Coding conventions
 
