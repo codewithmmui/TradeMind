@@ -9,7 +9,7 @@
 | [5. Review](#5-review) | Audited the full repository and fixed security, typing, performance, and accessibility issues. | Git CLI, GitHub connector, Codex PR review, mypy, Bandit, pip-audit, GitHub Actions | GPT-6 | [PR #5](https://github.com/codewithmmui/TradeMind/pull/5) · [Findings](review.md) |
 | [6. Document](#6-document) | Wrote the guides, captured the synthetic demo, documented public functions, and verified setup instructions. | Git CLI, GitHub connector, Playwright, Actions, Docker verification | GPT-6. The screenshots use the deterministic coach. | [Guides commit](https://github.com/codewithmmui/TradeMind/commit/d4e8083e28470ddf2e0df051d1197b15ef0d28b8) · [Screenshots commit](https://github.com/codewithmmui/TradeMind/commit/d57bed3523f5d047a55f85e1ac181b06662a938b) · [PR #6](https://github.com/codewithmmui/TradeMind/pull/6) |
 | [7. Ship](#7-ship) | Prepared the Render Blueprint and published the verified v1.0.0 release and public Docker image. | GitHub connector, shell validation, GitHub Actions, official docs | GPT-6 | [PR #7](https://github.com/codewithmmui/TradeMind/pull/7) · [v1.0.0](https://github.com/codewithmmui/TradeMind/releases/tag/v1.0.0) |
-| [8. Automate](#8-automate) | Added scheduled synthetic reporting, live health checks, dependency updates, and contribution workflows. | Shell and Git CLI, GitHub connector, Codex cloud PR review, skill-creator, GitHub Actions scheduled tasks | GPT-6. The scheduled report uses the template coach. | [PR #8](https://github.com/codewithmmui/TradeMind/pull/8) |
+| [8. Automate](#8-automate) | Added scheduled synthetic reporting, live health checks, dependency updates, and contribution workflows. | Shell and Git CLI, GitHub connector, Codex cloud PR review, skill-creator, GitHub Actions scheduled tasks | GPT-6. The scheduled report uses the template coach. | [PR #8](https://github.com/codewithmmui/TradeMind/pull/8) · [Verified report run](https://github.com/codewithmmui/TradeMind/actions/runs/49017872920) |
 
 The model column identifies the Codex workspace model. GitHub review receipts identify the reviewed commit and review outcome.
 
@@ -169,10 +169,14 @@ The model column identifies the Codex workspace model. GitHub review receipts id
 
 ## 8. Automate
 
-**Prompt used.** The user requested a weekly synthetic Markdown report, a daily live health check, weekly dependency updates, a detector authoring skill, and a pull request template. They also requested a successful manual report run and Codex review before the squash merge.
+**Prompt used.** The user requested a weekly synthetic Markdown report, a daily live health check, weekly dependency updates, a detector authoring skill, and a pull request template. They also requested a successful manual report run, a Codex review, and a squash merge.
 
 **What Codex did.** The report runs every Monday at 09:00 IST and on demand. It runs the shared analytics and template coach against the checked-in CSV and adds the same Markdown to the artifact and job summary. The daily health probe reads the `LIVE_URL` repository variable, skips if unset, and opens one issue per unresolved outage. Dependabot checks pip, GitHub Actions, and Docker weekly. The [add-detector skill](../skills/add-detector/SKILL.md) covers the plan, implementation, boundary tests, and docs. The [PR template](../.github/pull_request_template.md) includes a Codex review checklist.
 
 **Codex capabilities and model.** GPT-6 in the Codex workspace. Used the shell and Git CLI, GitHub connector, cloud PR review, and the skill-creator skill. The scheduled tasks run in GitHub Actions. The report does not require an OpenAI model or key.
 
 **Pull request.** [PR #8](https://github.com/codewithmmui/TradeMind/pull/8) on `automate/stage-8`.
+
+**Review and merge.** Codex reviewed `c539582` and reported zero findings. PR checks passed with 113 unit and integration tests at 99.10% app coverage and one Chromium smoke test. [Review receipt](https://github.com/codewithmmui/TradeMind/pull/8#issuecomment-7658548491) · [Passing PR CI](https://github.com/codewithmmui/TradeMind/actions/runs/49017560106) · [Squash commit `cd7a38230f5dfb91fd20d10ca65c0579a840cd78`](https://github.com/codewithmmui/TradeMind/commit/cd7a38230f5dfb91fd20d10ca65c0579a840cd78)
+
+**Verification.** The weekly workflow was dispatched manually on `main` after the merge. It generated the job summary and uploaded `weekly-report.md` in the `weekly-synthetic-report` artifact. The temporary dispatcher was removed from its verification branch. The health workflow's shell was tested with simulated unset, healthy, unhealthy, redirected, and HTTP error responses, including the new-issue and existing-issue cases. The actual live probe awaits the owner's `LIVE_URL` setting. [Manual run and summary](https://github.com/codewithmmui/TradeMind/actions/runs/49017872920) · [Markdown artifact](https://github.com/codewithmmui/TradeMind/actions/runs/49017872920/artifacts/16634978400)
