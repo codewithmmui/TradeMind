@@ -53,6 +53,8 @@ docker run --rm -p 127.0.0.1:8000:8000 --mount type=volume,source=trademind-data
 
 Open [the local dashboard](http://127.0.0.1:8000/). The container runs as a non-root user and writes to `/data/trademind.db`.
 
+To run the published image without building from source, use the [one-command GHCR fallback](docs/deploy.md#run-the-release-image-locally).
+
 ## Architecture
 
 ```mermaid
@@ -80,6 +82,7 @@ flowchart LR
 | `OPENAI_API_KEY` | Unset | Enables OpenAI-assisted weekly reports. The template handles unconfigured, timed-out, and failed requests. |
 | `OPENAI_MODEL` | `gpt-6-luna` | Overrides the model used for structured weekly reports. |
 | `LIVE_DEMO` | `false` locally, falls back to `RENDER` when unset | Shows the temporary-storage notice, sets secure journal cookies, and hides the interactive API docs. Use HTTPS in this mode. |
+| `APP_ENV` | Unset locally, `production` in the Render Blueprint | Labels the hosted environment. `LIVE_DEMO` controls the hosted demo behavior. |
 | `PORT` | `8000` in Docker | Container listen port. Render supplies the service port. For local Uvicorn, use its command-line port option. |
 | `RENDER_EXTERNAL_URL` | Unset locally | Render supplies the canonical origin for checking journal form submissions. |
 
@@ -151,11 +154,11 @@ The browser smoke test starts its own local server and isolated database. To ref
 
 ### Render demo setup
 
-The live public URL will be added after deployment. In Render, create a Free web service from this repository and choose the Docker runtime. Use the repository's Dockerfile, set `LIVE_DEMO=true`, and configure `/healthz` as the health check path. The container uses the service's `PORT`. The built-in template coach works without supplying a key. [Render Web Services](https://render.com/docs/web-services)
+The live URL is **PENDING – owner deploys on Render**. The repository includes a Blueprint for a free Docker web service. Follow the [deployment guide](docs/deploy.md#deploy-on-render) to connect it and optionally enable OpenAI coaching.
 
 ## Roadmap
 
-- Ship the verified public Render demo and tag `v1.0.0`.
+- Deploy the public Render demo and add its URL.
 - Publish a weekly sample-only review as a GitHub Actions artifact.
 
 [User guide](docs/user-guide.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Codex evidence](docs/evidence-pack.md)

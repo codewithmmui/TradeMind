@@ -8,6 +8,7 @@
 | [4. Test](#4-test) | Added edge cases, journal isolation, exact demo counts, Chromium smoke tests, and an 85% coverage gate. | Git CLI, GitHub connector, Codex PR review, pytest, Playwright, GitHub Actions | GPT-6 | [PR #4](https://github.com/codewithmmui/TradeMind/pull/4) · [Passing CI](https://github.com/codewithmmui/TradeMind/actions/runs/48964323368) |
 | [5. Review](#5-review) | Audited the full repository and fixed security, typing, performance, and accessibility issues. | Git CLI, GitHub connector, Codex PR review, mypy, Bandit, pip-audit, GitHub Actions | GPT-6 | [PR #5](https://github.com/codewithmmui/TradeMind/pull/5) · [Findings](review.md) |
 | [6. Document](#6-document) | Wrote the guides, captured the synthetic demo, documented public functions, and verified setup instructions. | Git CLI, GitHub connector, Playwright, Actions, Docker verification | GPT-6. The screenshots use the deterministic coach. | [Guides commit](https://github.com/codewithmmui/TradeMind/commit/d4e8083e28470ddf2e0df051d1197b15ef0d28b8) · [Screenshots commit](https://github.com/codewithmmui/TradeMind/commit/d57bed3523f5d047a55f85e1ac181b06662a938b) · [PR #6](https://github.com/codewithmmui/TradeMind/pull/6) |
+| [7. Ship](#7-ship) | Prepared the Render Blueprint and the versioned Docker release. | GitHub connector, shell validation, GitHub Actions, official docs | GPT-6 | [PR #7](https://github.com/codewithmmui/TradeMind/pull/7) |
 
 The model column identifies the Codex workspace model. GitHub review receipts identify the reviewed commit and review outcome.
 
@@ -149,8 +150,17 @@ The model column identifies the Codex workspace model. GitHub review receipts id
 
 ## 7. Ship
 
-Pending.
+**Prompt used.** After merging PR #6, the user requested a Render Blueprint, a tagged GitHub Release and GHCR image as a runnable fallback, and a deployment guide. Render deployment belongs to the owner.
+
+**What Codex did.** Added the free Docker service Blueprint and reused the existing health endpoint and idempotent preview seeding. Configured the container to read `PORT`, run one Uvicorn worker, and disable request access logging. Added a GitHub Actions workflow that checks the image under a 512 MB limit, publishes the versioned image to GHCR, and uses the matching changelog section as the release notes. [Deployment guide](deploy.md) · [Release workflow](../.github/workflows/release.yml)
+
+**Codex capabilities and model.** GPT-6 in the Codex workspace, using the GitHub connector, shell validation, and official Render and GitHub documentation.
+
+**Pull request.** [PR #7](https://github.com/codewithmmui/TradeMind/pull/7) on `ship/stage-7`.
+
+**Live URL.** PENDING – owner deploys on Render.
 
 ## 8. Automate
 
 Pending.
+

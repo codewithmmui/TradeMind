@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: trademind
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: LIVE_DEMO
+        value: "true"
+      - key: OPENAI_API_KEY
+        sync: false
