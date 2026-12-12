@@ -160,6 +160,10 @@ The model column identifies the Codex workspace model. GitHub review receipts id
 
 **Codex review.** Fixed both findings. Release tags must identify a commit reachable from `main`. A retry resolves annotated tags to their underlying commits before checking for a mismatch. [Review](https://github.com/codewithmmui/TradeMind/pull/7#issuecomment-7658316266)
 
+**Merged to main.** [Squash commit `729b398e256b160e192924f70c3308301646daf2`](https://github.com/codewithmmui/TradeMind/commit/729b398e256b160e192924f70c3308301646daf2) · [Final Codex review](https://github.com/codewithmmui/TradeMind/pull/7#issuecomment-7658406480) · [Passing PR checks](https://github.com/codewithmmui/TradeMind/actions/runs/49016660167)
+
+**Versioned release.** Publication started from the release commit on `main`. [GitHub Release](https://github.com/codewithmmui/TradeMind/releases/tag/v1.0.0) · [GHCR image](https://github.com/users/codewithmmui/packages/container/package/trademind)
+
 **Live URL.** PENDING – owner deploys on Render.
 
 ## 8. Automate
