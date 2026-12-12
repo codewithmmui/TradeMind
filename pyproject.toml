@@ -26,6 +26,12 @@ dev = [
 ]
 
 e2e = ["playwright>=1.54,<2"]
+review = [
+    "bandit>=1.9,<2",
+    "mypy>=2.4,<3",
+    "pandas-stubs>=3.1,<4",
+    "pip-audit>=2.10,<3",
+]
 
 [tool.setuptools]
 include-package-data = false

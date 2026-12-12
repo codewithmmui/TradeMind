@@ -21,11 +21,19 @@ jobs:
           cache: pip
           cache-dependency-path: pyproject.toml
       - name: Install dependencies
-        run: python -m pip install -e '.[dev,e2e]'
+        run: python -m pip install -e '.[dev,e2e,review]'
       - name: Ruff lint
         run: ruff check .
       - name: Ruff formatting
         run: ruff format --check .
+      - name: Static type check
+        run: mypy --disallow-untyped-defs app sample_data
+      - name: Bandit security scan
+        run: bandit -r app sample_data
+      - name: Audit installed dependencies
+        run: |
+          python -m pip list --format=freeze --exclude trademind > "$RUNNER_TEMP/trademind-versions.txt"
+          pip-audit --strict --no-deps --disable-pip --progress-spinner=off -r "$RUNNER_TEMP/trademind-versions.txt"
       - name: Tests and coverage
         run: python -m pytest -W error --cov=app --cov-report=term-missing --cov-precision=2 --cov-fail-under=85
       - name: Install Chromium

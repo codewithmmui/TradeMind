@@ -1,7 +1,7 @@
 import asyncio
 import json
 from dataclasses import replace
-from typing import Annotated
+from typing import Annotated, Any
 
 from httpx2 import AsyncClient, HTTPError
 from pydantic import BaseModel, ConfigDict, StringConstraints
@@ -32,7 +32,7 @@ class ReportText(BaseModel):
     ]
 
 
-def read_model_text(payload: dict) -> ReportText:
+def read_model_text(payload: dict[str, Any]) -> ReportText:
     if payload["status"] != "completed":
         raise ValueError("The provider did not complete the report.")
     parts = [

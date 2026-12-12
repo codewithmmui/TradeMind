@@ -1,3 +1,4 @@
+import logging
 import os
 from collections import Counter
 from collections.abc import AsyncIterator, Callable
@@ -8,7 +9,8 @@ from typing import Annotated
 
 from fastapi import FastAPI, Form, HTTPException, Query, Request, Response
 from fastapi.encoders import jsonable_encoder
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, ValidationError
@@ -16,12 +18,14 @@ from sqlalchemy.engine import Engine
 from sqlmodel import Session, select
 from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import UploadFile
+from starlette.exceptions import HTTPException as StarletteHTTPException
+from starlette.middleware.base import RequestResponseEndpoint
 
 from .analytics import calculate_metrics
 from .coach import WeeklyReport, week_start_for, weekly_activity
 from .csv_import import MAX_CSV_BYTES, TradeCSVError, parse_trade_csv
 from .db import (
-    DEMO_TOKEN_HASH,
+    DEMO_JOURNAL_KEY,
     create_database_engine,
     demo_trades,
     initialize_database,
@@ -33,9 +37,13 @@ from .db import (
 from .models import IST, Source, Trade, TradeInput
 from .openai_coach import DEFAULT_MODEL, generate_report
 from .patterns import Pattern, detect_patterns
+from .security import set_security_headers, validate_write
 
 JOURNAL_COOKIE = "trademind_journal"
-MAX_MULTIPART_BYTES = MAX_CSV_BYTES + 64 * 1024
+CSV_MEDIA_TYPES = {"text/csv", "application/csv", "text/x-csv", "application/vnd.ms-excel"}
+GENERIC_FILE_MEDIA_TYPES = {"", "application/octet-stream", "text/plain"}
+DEVELOPER_DOC_PATHS = {"/docs", "/redoc", "/docs/oauth2-redirect"}
+LOGGER = logging.getLogger(__name__)
 APP_PATH = Path(__file__).parent
 TEMPLATES = Jinja2Templates(directory=APP_PATH / "templates")
 FLAG_PAGE_SIZE = 30
@@ -59,12 +67,6 @@ def format_ist(value: datetime) -> str:
 TEMPLATES.env.filters.update(inr=format_inr, ist=format_ist)
 
 
-def require_same_origin(request: Request) -> None:
-    origin = os.environ.get("RENDER_EXTERNAL_URL") or str(request.base_url)
-    if request.headers.get("origin") != origin.rstrip("/"):
-        raise HTTPException(403, "Submit journal changes from the TradeMind page.")
-
-
 def personal_journal(session: Session, request: Request) -> int | None:
     token = request.cookies.get(JOURNAL_COOKIE)
     return journal_id(session, token_hash(token)) if token else None
@@ -73,7 +75,7 @@ def personal_journal(session: Session, request: Request) -> int | None:
 def visible_journal(session: Session, request: Request) -> tuple[int | None, bool]:
     owner = personal_journal(session, request)
     if owner is None:
-        return journal_id(session, DEMO_TOKEN_HASH), True
+        return journal_id(session, DEMO_JOURNAL_KEY), True
     return owner, False
 
 
@@ -116,10 +118,15 @@ def create_app(database_path: Path | None = None, *, live_demo: bool | None = No
         finally:
             engine.dispose()
 
-    app = FastAPI(title="TradeMind", lifespan=lifespan)
+    app = FastAPI(
+        title="TradeMind",
+        lifespan=lifespan,
+        docs_url=None if live_demo else "/docs",
+        redoc_url=None if live_demo else "/redoc",
+    )
     app.mount("/static", StaticFiles(directory=APP_PATH / "static"), name="static")
 
-    def render(request: Request, name: str, status_code: int = 200, **context) -> Response:
+    def render(request: Request, name: str, status_code: int = 200, **context: object) -> Response:
         return TEMPLATES.TemplateResponse(
             request=request,
             name=name,
@@ -127,6 +134,53 @@ def create_app(database_path: Path | None = None, *, live_demo: bool | None = No
             headers={"Cache-Control": "private, no-store"},
             context={"live_demo": live_demo, **context},
         )
+
+    def error_response(request: Request, status: int, title: str, detail: str) -> Response:
+        if request.url.path.startswith("/api/"):
+            return JSONResponse(
+                {"detail": detail},
+                status_code=status,
+                headers={"Cache-Control": "private, no-store"},
+            )
+        return render(request, "error.html", status_code=status, title=title, detail=detail)
+
+    @app.exception_handler(RequestValidationError)
+    async def invalid_request(request: Request, error: RequestValidationError) -> Response:
+        return error_response(
+            request, 422, "Check your input", "Check the submitted fields and try again."
+        )
+
+    @app.exception_handler(StarletteHTTPException)
+    async def http_error(request: Request, error: StarletteHTTPException) -> Response:
+        detail = (
+            error.detail
+            if isinstance(error, HTTPException)
+            else "This request could not be completed."
+        )
+        response = error_response(request, error.status_code, "Request unavailable", detail)
+        response.headers.update(error.headers or {})
+        return response
+
+    @app.middleware("http")
+    async def protect(request: Request, call_next: RequestResponseEndpoint) -> Response:
+        try:
+            rejected = validate_write(request)
+            if rejected is None:
+                response = await call_next(request)
+            else:
+                status, detail = rejected
+                response = error_response(request, status, "Request unavailable", detail)
+        except Exception as error:
+            LOGGER.error("TradeMind request failed (%s)", type(error).__name__)
+            response = error_response(
+                request, 500, "Something went wrong", "Please try again in a moment."
+            )
+        set_security_headers(
+            response,
+            https=request.url.scheme == "https",
+            enforce_csp=bool(live_demo) or request.url.path not in DEVELOPER_DOC_PATHS,
+        )
+        return response
 
     @app.get("/healthz")
     def health() -> dict:
@@ -214,22 +268,21 @@ def create_app(database_path: Path | None = None, *, live_demo: bool | None = No
 
     @app.post("/trades/import")
     async def upload_trades(request: Request) -> Response:
-        require_same_origin(request)
-        length = request.headers.get("content-length", "")
-        if (
-            request.headers.get("transfer-encoding")
-            or not length.isdecimal()
-            or len(length) > 8
-            or int(length) > MAX_MULTIPART_BYTES
-        ):
-            raise HTTPException(413, "Upload a CSV no larger than 5 MiB.")
         if not request.headers.get("content-type", "").lower().startswith("multipart/form-data;"):
             raise HTTPException(415, "Upload the CSV as a multipart file.")
         async with request.form(max_files=1, max_fields=0) as form:
             upload = form.get("file")
             if not isinstance(upload, UploadFile):
                 raise HTTPException(422, "Select a trade CSV.")
+            media_type = (upload.content_type or "").partition(";")[0].strip().lower()
+            has_csv_name = (upload.filename or "").lower().endswith(".csv")
+            if media_type not in CSV_MEDIA_TYPES and not (
+                media_type in GENERIC_FILE_MEDIA_TYPES and has_csv_name
+            ):
+                raise HTTPException(415, "Choose a CSV file.")
             data = await upload.read(MAX_CSV_BYTES + 1)
+            if len(data) > MAX_CSV_BYTES:
+                raise HTTPException(413, "Upload a CSV no larger than 5 MiB.")
 
         def store_upload() -> Response:
             try:
@@ -251,7 +304,6 @@ def create_app(database_path: Path | None = None, *, live_demo: bool | None = No
 
     @app.post("/trades/demo")
     def load_demo(request: Request) -> Response:
-        require_same_origin(request)
         trades = demo_trades()
         response = RedirectResponse("/", status_code=303)
         added = write_to_journal(
@@ -279,10 +331,6 @@ def create_app(database_path: Path | None = None, *, live_demo: bool | None = No
 
     @app.post("/trades/new", response_class=HTMLResponse)
     async def create_trade_from_form(request: Request) -> Response:
-        require_same_origin(request)
-        length = request.headers.get("content-length", "")
-        if not length.isdecimal() or len(length) > 5 or int(length) > 8192:
-            raise HTTPException(413, "The trade form is too large.")
         async with request.form(max_fields=10, max_files=0) as form:
             values = {field: value for field, value in form.items() if isinstance(value, str)}
         try:
@@ -301,7 +349,6 @@ def create_app(database_path: Path | None = None, *, live_demo: bool | None = No
 
     @app.post("/api/trades", status_code=201)
     def add_trade(request: Request, response: Response, trade: TradeInput) -> dict:
-        require_same_origin(request)
         return {"id": store_trade(request, response, trade)}
 
     @app.get("/coach", response_class=HTMLResponse)
@@ -329,7 +376,6 @@ def create_app(database_path: Path | None = None, *, live_demo: bool | None = No
     async def build_coach_page(
         request: Request, week: Annotated[date | None, Form()] = None
     ) -> Response:
-        require_same_origin(request)
         report, preview = await report_for(request, week)
         return render(
             request,
@@ -344,7 +390,6 @@ def create_app(database_path: Path | None = None, *, live_demo: bool | None = No
     async def coach_api(
         request: Request, response: Response, selection: CoachRequest
     ) -> WeeklyReport:
-        require_same_origin(request)
         report, _ = await report_for(request, selection.week)
         response.headers["Cache-Control"] = "private, no-store"
         return report

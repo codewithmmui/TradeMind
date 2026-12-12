@@ -9,10 +9,11 @@ SYMBOLS = ("SYNTHAUTO", "SYNTHBANK", "SYNTHENERGY", "SYNTHIT", "SYNTHRETAIL")
 SETUPS = ("Breakout", "Pullback", "Trend continuation", "Range reversal")
 
 
-def generate() -> list[dict]:
-    rng = Random(402)
+def generate() -> list[dict[str, str | int | datetime]]:
+    # Seed only synthetic fixtures so regeneration preserves expected flag counts.
+    rng = Random(402)  # nosec B311
     dates = [date(2026, 7, 6) + timedelta(days=day) for day in range(112) if day % 7 < 5]
-    rows = []
+    rows: list[dict[str, str | int | datetime]] = []
     for day in range(75):
         for slot in range(4):
             entry = rng.choice((200, 250, 300, 400))
@@ -33,7 +34,16 @@ def generate() -> list[dict]:
                 }
             )
 
-    def plant(day, slot, label, *, opened, closed, quantity, exit_price):
+    def plant(
+        day: int,
+        slot: int,
+        label: str,
+        *,
+        opened: datetime,
+        closed: datetime,
+        quantity: int,
+        exit_price: int,
+    ) -> None:
         rows[4 * day + slot].update(
             setup=label,
             opened_at=opened,
