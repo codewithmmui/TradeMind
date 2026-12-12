@@ -82,7 +82,19 @@
 
 ## 4. Test
 
-Pending.
+**Prompt used.** The user requested Stage 4 on `test/stage-4`, with CSV and analytics edge cases, detector boundary checks, journal isolation, exact fixture counts, a headless Playwright journey in CI, and an 85% overall coverage gate.
+
+**What Codex did.** Added malformed and empty CSV cases, normalized retry and duplicate fill checks, zero and large-value tests, Unicode ticker and setup cases, and one-sided P&L and IST weekend boundary cases. Tested each detector immediately below, at, and above its numeric, count, or lookback thresholds. Verified two private journals receive independent metrics, detector results, and coach reports.
+
+**Codex capabilities and model.** GPT-6 in the Codex workspace with shell and Git CLI, the GitHub connector, Ruff, pytest, TestClient, coverage.py, Playwright, and GitHub Actions.
+
+**Demo fixture.** Loading all 300 synthetic trades yields 1 revenge flag, 2 overtrading flags, 1 early exit, 15 loss-holding flags, 32 size-creep flags, and 1 tilt flag. The integration test pins these counts and checks a repeated demo load leaves the report unchanged.
+
+**Bug found and fixed.** Unicode case conversion let some non-ASCII symbols through the ASCII NSE ticker validator. Validate the raw symbol before uppercasing and retain Unicode in setup labels. [Regression fix](https://github.com/codewithmmui/TradeMind/commit/ebb71bfc86e98704d2b39add4a611c62d7b7e062)
+
+**Verification.** Before Stage 4, 33 tests passed at 96.06% app line coverage. Afterward, 100 unit and integration tests passed at 98.84% overall line coverage, with 100% each in analytics and detectors. Ruff lint and formatting passed. CI runs the 85% coverage gate and a separate headless Chromium smoke test on pushes and pull requests.
+
+**Commits.** [CSV and metrics edge cases](https://github.com/codewithmmui/TradeMind/commit/af33bf395bf30e8f910a79eae30ad9d9ff04a700), [detector boundaries, isolation, and demo integration](https://github.com/codewithmmui/TradeMind/commit/84613e5b3e5c04463e91e13c4e6333407c8ff868), [CI and browser smoke test](https://github.com/codewithmmui/TradeMind/commit/bb8a38753e9720ca8f2b6549b30728abbc090e81).
 
 ## 5. Review
 
