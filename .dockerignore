@@ -1,0 +1,10 @@
+**
+!Dockerfile
+!LICENSE
+!pyproject.toml
+!app/
+!app/**
+!sample_data/
+!sample_data/*.py
+!sample_data/trades.csv
+**/__pycache__/
