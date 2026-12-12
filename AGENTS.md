@@ -8,9 +8,11 @@ TradeMind is an educational trading journal for retail swing traders in NSE equi
 - `app/templates/` and `app/static/` contain Jinja2 pages, CSS, dashboard JavaScript, and the pinned Chart.js bundle with its licence.
 - `tests/` contains unit and TestClient integration tests. `e2e/` contains the Playwright smoke test and demo screenshot capture.
 - `sample_data/` contains the 300-trade synthetic CSV and its deterministic generator.
-- `docs/` contains the [plan](docs/plan.md), [user guide](docs/user-guide.md), [review findings](docs/review.md), [evidence pack](docs/evidence-pack.md), and screenshots.
+- `docs/` contains the [plan](docs/plan.md), [user guide](docs/user-guide.md), [review findings](docs/review.md), [deployment guide](docs/deploy.md), [evidence pack](docs/evidence-pack.md), and screenshots.
 - `.github/workflows/ci.yml` runs lint, tests, typing, security checks, and the Chromium smoke journey.
+- `.github/workflows/release.yml` publishes the versioned container to GHCR and creates the GitHub Release.
 - `pyproject.toml` declares runtime dependencies and the `dev`, `e2e`, and `review` extras. `Dockerfile` and `.dockerignore` describe the container build.
+- `render.yaml` defines the free Docker web service and `/healthz` probe.
 - `README.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `LICENSE`, and `.env.example` cover project use, contributing, changes, licensing, and environment settings.
 
 ## Local checks

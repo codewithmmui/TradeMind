@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased
+## v1.0.0
+
+### Stage 7 · Ship
+
+- Added the Render Blueprint and deployment guide for a free Docker service with a seeded preview and a health endpoint.
+- Configured a single Uvicorn worker with request access logging disabled. The container listens on the platform's port.
+- Added tag-triggered releases and the runnable GHCR image. [Deployment guide](docs/deploy.md)
 
 ### Stage 6 · Document
 
