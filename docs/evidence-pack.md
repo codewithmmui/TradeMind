@@ -8,7 +8,7 @@
 | [4. Test](#4-test) | Added edge cases, journal isolation, exact demo counts, Chromium smoke tests, and an 85% coverage gate. | Git CLI, GitHub connector, Codex PR review, pytest, Playwright, GitHub Actions | GPT-6 | [PR #4](https://github.com/codewithmmui/TradeMind/pull/4) · [Passing CI](https://github.com/codewithmmui/TradeMind/actions/runs/48964323368) |
 | [5. Review](#5-review) | Audited the full repository and fixed security, typing, performance, and accessibility issues. | Git CLI, GitHub connector, Codex PR review, mypy, Bandit, pip-audit, GitHub Actions | GPT-6 | [PR #5](https://github.com/codewithmmui/TradeMind/pull/5) · [Findings](review.md) |
 | [6. Document](#6-document) | Wrote the guides, captured the synthetic demo, documented public functions, and verified setup instructions. | Git CLI, GitHub connector, Playwright, Actions, Docker verification | GPT-6. The screenshots use the deterministic coach. | [Guides commit](https://github.com/codewithmmui/TradeMind/commit/d4e8083e28470ddf2e0df051d1197b15ef0d28b8) · [Screenshots commit](https://github.com/codewithmmui/TradeMind/commit/d57bed3523f5d047a55f85e1ac181b06662a938b) · [PR #6](https://github.com/codewithmmui/TradeMind/pull/6) |
-| [7. Ship](#7-ship) | Prepared the Render Blueprint and the versioned Docker release. | GitHub connector, shell validation, GitHub Actions, official docs | GPT-6 | [PR #7](https://github.com/codewithmmui/TradeMind/pull/7) |
+| [7. Ship](#7-ship) | Prepared the Render Blueprint and published the verified v1.0.0 release and public Docker image. | GitHub connector, shell validation, GitHub Actions, official docs | GPT-6 | [PR #7](https://github.com/codewithmmui/TradeMind/pull/7) · [v1.0.0](https://github.com/codewithmmui/TradeMind/releases/tag/v1.0.0) |
 
 The model column identifies the Codex workspace model. GitHub review receipts identify the reviewed commit and review outcome.
 
@@ -162,7 +162,7 @@ The model column identifies the Codex workspace model. GitHub review receipts id
 
 **Merged to main.** [Squash commit `729b398e256b160e192924f70c3308301646daf2`](https://github.com/codewithmmui/TradeMind/commit/729b398e256b160e192924f70c3308301646daf2) · [Final Codex review](https://github.com/codewithmmui/TradeMind/pull/7#issuecomment-7658406480) · [Passing PR checks](https://github.com/codewithmmui/TradeMind/actions/runs/49016660167)
 
-**Versioned release.** Publication started from the release commit on `main`. [GitHub Release](https://github.com/codewithmmui/TradeMind/releases/tag/v1.0.0) · [GHCR image](https://github.com/users/codewithmmui/packages/container/package/trademind)
+**Versioned release.** The workflow tagged commit `3511df8a4091c9d83ca699969d0bac6e48baa637` on `main`, confirmed health and 300 seeded trades in a 512 MB container, pushed the image, and published the changelog notes. Docker verified access to the image manifest without registry credentials. The published `ghcr.io/codewithmmui/trademind:v1.0.0` digest is `sha256:131a418297cbe31bec3a3a4d17cf3073771e6ae0107b91e296ac9507fccae919`. [Passing release workflow](https://github.com/codewithmmui/TradeMind/actions/runs/49016862082) · [GitHub Release](https://github.com/codewithmmui/TradeMind/releases/tag/v1.0.0) · [Public GHCR image](https://github.com/users/codewithmmui/packages/container/package/trademind)
 
 **Live URL.** PENDING – owner deploys on Render.
 
