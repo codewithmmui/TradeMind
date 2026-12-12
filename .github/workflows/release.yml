@@ -35,6 +35,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
+      - name: Verify the release commit belongs to main
+        run: git merge-base --is-ancestor HEAD refs/remotes/origin/main
       - name: Extract release notes
         run: |
           if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$GITHUB_REF" != refs/heads/main ]]; then
@@ -62,11 +65,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if tag_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_TAG" --jq .object.sha); then
-            test "$tag_sha" = "$GITHUB_SHA"
+          tag_ref="refs/tags/$RELEASE_TAG"
+          if git show-ref --verify --quiet "$tag_ref"; then
+            if [[ $(git rev-parse --verify "$tag_ref^{commit}") != "$GITHUB_SHA" ]]; then
+              echo "$RELEASE_TAG already points to a different commit."
+              exit 1
+            fi
           else
             gh api "repos/$GITHUB_REPOSITORY/git/refs" --method POST \
-              -f "ref=refs/tags/$RELEASE_TAG" -f "sha=$GITHUB_SHA" --silent
+              -f "ref=$tag_ref" -f "sha=$GITHUB_SHA" --silent
           fi
       - name: Build the release image
         run: |
@@ -108,4 +115,13 @@ jobs:
           else
             gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
               --verify-tag --title "$RELEASE_TAG" --notes-file "$notes"
+          fi
+      - name: Check anonymous GHCR access
+        run: |
+          if docker --config "$RUNNER_TEMP/trademind-anonymous" \
+            manifest inspect "$IMAGE:$RELEASE_TAG" >/dev/null; then
+            echo "The versioned image is accessible without credentials." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning::Anonymous image access could not be verified. Check the GHCR package visibility."
+            echo "Anonymous image access could not be verified." >> "$GITHUB_STEP_SUMMARY"
           fi

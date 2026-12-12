@@ -158,6 +158,8 @@ The model column identifies the Codex workspace model. GitHub review receipts id
 
 **Pull request.** [PR #7](https://github.com/codewithmmui/TradeMind/pull/7) on `ship/stage-7`.
 
+**Codex review.** Fixed both findings. Release tags must identify a commit reachable from `main`. A retry resolves annotated tags to their underlying commits before checking for a mismatch. [Review](https://github.com/codewithmmui/TradeMind/pull/7#issuecomment-7658316266)
+
 **Live URL.** PENDING – owner deploys on Render.
 
 ## 8. Automate
