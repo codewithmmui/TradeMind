@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}CSV import · TradeMind{% endblock %}
+{% block content %}
+<h1>Could not import trades</h1>
+<ul>
+{% for error in errors %}<li>{{ error }}</li>{% endfor %}
+</ul>
+<a href="/">Back to journal</a>
+{% endblock %}
