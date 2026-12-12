@@ -145,6 +145,8 @@ The model column identifies the Codex workspace model. GitHub review receipts id
 
 **Pull request and review.** [PR #6](https://github.com/codewithmmui/TradeMind/pull/6) is open on `docs/stage-6`. [Codex review request](https://github.com/codewithmmui/TradeMind/pull/6#issuecomment-7650623457)
 
+**Stage 6 merged to main.** [Squash commit `6fc216dc2b53e4c7f0b436365f55a0d8b142e166`](https://github.com/codewithmmui/TradeMind/commit/6fc216dc2b53e4c7f0b436365f55a0d8b142e166) · [Codex review, zero findings](https://github.com/codewithmmui/TradeMind/pull/6#issuecomment-7650626972)
+
 ## 7. Ship
 
 Pending.
