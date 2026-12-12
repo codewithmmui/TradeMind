@@ -116,6 +116,8 @@
 
 **Pull request and review.** Codex reviewed `ebb752e` and reported no findings. PR #5 had no inline review threads. The push and PR workflows passed. [PR #5](https://github.com/codewithmmui/TradeMind/pull/5) · [Review receipt](https://github.com/codewithmmui/TradeMind/pull/5#issuecomment-7650326395) · [Passing CI run](https://github.com/codewithmmui/TradeMind/actions/runs/48965754667)
 
+**Stage 5 merged to main.** [Squash commit `afb1e340c5aab3d8019fde264d3c15b287cd048c`](https://github.com/codewithmmui/TradeMind/commit/afb1e340c5aab3d8019fde264d3c15b287cd048c)
+
 ## 6. Document
 
 Pending.
