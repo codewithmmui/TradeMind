@@ -2,6 +2,7 @@ from datetime import UTC, datetime
 from decimal import Decimal
 from enum import StrEnum
 from typing import Annotated, Self, TypedDict
+from unicodedata import category, normalize
 from zoneinfo import ZoneInfo
 
 from pydantic import BaseModel, ConfigDict, ValidationInfo, field_validator, model_validator
@@ -128,6 +129,17 @@ class TradeInput(BaseModel):
         if not cleaned.isascii():
             raise ValueError("Use an ASCII NSE ticker symbol")
         return cleaned.upper()
+
+    @field_validator("setup")
+    @classmethod
+    def validate_setup_label(cls, value: str | None) -> str | None:
+        if value:
+            prefix = normalize("NFKC", value).lstrip()[:1]
+            if prefix in {"=", "+", "-", "@"} or any(category(char) == "Cc" for char in value):
+                raise ValueError(
+                    "Use a plain-text setup label without a formula prefix or control characters"
+                )
+        return value
 
     @field_validator("opened_at", "closed_at", mode="before")
     @classmethod

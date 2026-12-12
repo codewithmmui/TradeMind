@@ -27,6 +27,9 @@ def parse_trade_csv(data: bytes) -> list[TradeInput]:
     except UnicodeDecodeError as error:
         raise TradeCSVError("CSV must be UTF-8.") from error
 
+    if "\x00" in decoded:
+        raise TradeCSVError("CSV contains null bytes.")
+
     reader = csv.DictReader(io.StringIO(decoded, newline=""), strict=True)
     trades: list[TradeInput] = []
     errors: list[str] = []
