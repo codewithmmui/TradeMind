@@ -38,23 +38,23 @@
 </dl>
 <div class="chart-grid">
     <section class="panel equity-panel">
-        <h2>Equity curve</h2><p class="muted">Cumulative realized P&amp;L after fees</p>
-        <div class="chart"><canvas id="equity-chart" role="img" aria-label="Cumulative realized P&amp;L by close date">Current net P&amp;L is {{ metrics.net_pnl_paise|inr }}.</canvas></div>
+        <h2>Equity curve</h2><p class="muted" id="equity-summary">Starts at ₹0.00 and ends at {{ metrics.net_pnl_paise|inr }} after fees. The largest drawdown is {{ metrics.max_drawdown_paise|inr }}.</p>
+        <div class="chart"><canvas id="equity-chart" role="img" aria-label="Cumulative realized P&amp;L by close date" aria-describedby="equity-summary">Current net P&amp;L is {{ metrics.net_pnl_paise|inr }}.</canvas></div>
     </section>
     <section class="panel">
         <div class="panel-heading"><h2>Pattern counts</h2><a href="/flags">View flags</a></div>
-        <div class="chart"><canvas id="pattern-chart" role="img" aria-label="Number of flags by pattern"></canvas></div>
-        <details><summary>Pattern counts table</summary><dl class="data-list">{% for label, count in pattern_counts.items() %}<div><dt>{{ label }}</dt><dd>{{ count }}</dd></div>{% endfor %}</dl></details>
+        <div class="chart"><canvas id="pattern-chart" role="img" aria-label="Number of flags by pattern" aria-describedby="pattern-counts-summary"></canvas></div>
+        <details><summary id="pattern-counts-summary">Pattern counts table</summary><dl class="data-list">{% for label, count in pattern_counts.items() %}<div><dt>{{ label }}</dt><dd>{{ count }}</dd></div>{% endfor %}</dl></details>
     </section>
     <section class="panel">
         <h2>P&amp;L by weekday</h2><p class="muted">Closing day in IST</p>
-        <div class="chart"><canvas id="weekday-chart" role="img" aria-label="Realized P&amp;L by closing weekday"></canvas></div>
-        <details><summary>Weekday totals</summary><dl class="data-list">{% for label, pnl in metrics.pnl_by_weekday.items() %}<div><dt>{{ label }}</dt><dd>{{ pnl|inr }}</dd></div>{% else %}<p>No realized trades.</p>{% endfor %}</dl></details>
+        <div class="chart"><canvas id="weekday-chart" role="img" aria-label="Realized P&amp;L by closing weekday" aria-describedby="weekday-summary"></canvas></div>
+        <details><summary id="weekday-summary">Weekday totals table</summary><dl class="data-list">{% for label, pnl in metrics.pnl_by_weekday.items() %}<div><dt>{{ label }}</dt><dd>{{ pnl|inr }}</dd></div>{% else %}<p>No realized trades.</p>{% endfor %}</dl></details>
     </section>
     <section class="panel">
         <h2>P&amp;L by symbol</h2><p class="muted">Up to 12 symbols by absolute P&amp;L</p>
-        <div class="chart"><canvas id="symbol-chart" role="img" aria-label="Realized P&amp;L by symbol"></canvas></div>
-        <details><summary>All symbol totals</summary><dl class="data-list">{% for label, pnl in metrics.pnl_by_symbol.items() %}<div><dt>{{ label }}</dt><dd>{{ pnl|inr }}</dd></div>{% else %}<p>No realized trades.</p>{% endfor %}</dl></details>
+        <div class="chart"><canvas id="symbol-chart" role="img" aria-label="Realized P&amp;L by symbol" aria-describedby="symbol-summary"></canvas></div>
+        <details><summary id="symbol-summary">All symbol totals table</summary><dl class="data-list">{% for label, pnl in metrics.pnl_by_symbol.items() %}<div><dt>{{ label }}</dt><dd>{{ pnl|inr }}</dd></div>{% else %}<p>No realized trades.</p>{% endfor %}</dl></details>
     </section>
 </div>
 <div class="breakdowns">

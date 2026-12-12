@@ -12,7 +12,7 @@
         <button class="button secondary">Apply filter</button>
     </form>
     {% if flags %}
-    <div class="table-wrap">
+    <div class="table-wrap" role="region" aria-label="Flagged trade results" tabindex="0">
         <table class="flag-table">
             <thead><tr><th scope="col">Trade</th><th scope="col">Pattern</th><th scope="col">Reason</th></tr></thead>
             <tbody>{% for flag in flags %}<tr>

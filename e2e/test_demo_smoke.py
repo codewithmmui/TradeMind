@@ -42,6 +42,10 @@ def test_synthetic_demo_journey(live_url):
             page.on("pageerror", lambda error: errors.append(str(error)))
 
             page.goto(live_url)
+            page.keyboard.press("Tab")
+            expect(page.get_by_role("link", name="Skip to content")).to_be_focused()
+            page.keyboard.press("Enter")
+            expect(page.locator("#content")).to_be_focused()
             page.get_by_role("button", name="Load demo data").click()
             expect(page.get_by_role("status")).to_have_text("300 trades added.")
             chart_ids = ["equity-chart", "weekday-chart", "symbol-chart", "pattern-chart"]
@@ -58,6 +62,9 @@ def test_synthetic_demo_journey(live_url):
             page.get_by_role("link", name="Flagged trades").click()
             page.get_by_label("Pattern", exact=True).select_option("tilt_streak")
             page.get_by_role("button", name="Apply filter").click()
+            results = page.get_by_role("region", name="Flagged trade results")
+            results.focus()
+            expect(results).to_be_focused()
             expect(
                 page.get_by_text("First new trade after 3 consecutive realized losses.", exact=True)
             ).to_be_visible()
