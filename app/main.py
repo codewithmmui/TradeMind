@@ -2,22 +2,23 @@ import os
 from collections import Counter
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import FastAPI, HTTPException, Query, Request, Response
+from fastapi import FastAPI, Form, HTTPException, Query, Request, Response
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
-from pydantic import ValidationError
+from pydantic import BaseModel, ValidationError
 from sqlalchemy.engine import Engine
 from sqlmodel import Session, select
 from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import UploadFile
 
 from .analytics import calculate_metrics
+from .coach import WeeklyReport, week_start_for, weekly_activity
 from .csv_import import MAX_CSV_BYTES, TradeCSVError, parse_trade_csv
 from .db import (
     DEMO_TOKEN_HASH,
@@ -30,6 +31,7 @@ from .db import (
     token_hash,
 )
 from .models import IST, Source, Trade, TradeInput
+from .openai_coach import DEFAULT_MODEL, generate_report
 from .patterns import Pattern, detect_patterns
 
 JOURNAL_COOKIE = "trademind_journal"
@@ -37,6 +39,10 @@ MAX_MULTIPART_BYTES = MAX_CSV_BYTES + 64 * 1024
 APP_PATH = Path(__file__).parent
 TEMPLATES = Jinja2Templates(directory=APP_PATH / "templates")
 FLAG_PAGE_SIZE = 30
+
+
+class CoachRequest(BaseModel):
+    week: date | None = None
 
 
 def format_inr(paise: int | float | None) -> str:
@@ -297,6 +303,51 @@ def create_app(database_path: Path | None = None, *, live_demo: bool | None = No
     def add_trade(request: Request, response: Response, trade: TradeInput) -> dict:
         require_same_origin(request)
         return {"id": store_trade(request, response, trade)}
+
+    @app.get("/coach", response_class=HTMLResponse)
+    def coach_page(request: Request, week: date | None = None) -> Response:
+        trades, preview = read_trades(request)
+        return render(
+            request,
+            "coach.html",
+            week=week_start_for(trades, week),
+            preview=preview,
+            configured=bool(os.environ.get("OPENAI_API_KEY")),
+        )
+
+    async def report_for(request: Request, week: date | None) -> tuple[WeeklyReport, bool]:
+        trades, preview = await run_in_threadpool(read_trades, request)
+        activity = await run_in_threadpool(weekly_activity, trades, week)
+        report = await generate_report(
+            activity,
+            api_key=os.environ.get("OPENAI_API_KEY"),
+            model=os.environ.get("OPENAI_MODEL") or DEFAULT_MODEL,
+        )
+        return report, preview
+
+    @app.post("/coach", response_class=HTMLResponse)
+    async def build_coach_page(
+        request: Request, week: Annotated[date | None, Form()] = None
+    ) -> Response:
+        require_same_origin(request)
+        report, preview = await report_for(request, week)
+        return render(
+            request,
+            "coach.html",
+            week=report.week_start,
+            report=report,
+            preview=preview,
+            configured=bool(os.environ.get("OPENAI_API_KEY")),
+        )
+
+    @app.post("/api/coach")
+    async def coach_api(
+        request: Request, response: Response, selection: CoachRequest
+    ) -> WeeklyReport:
+        require_same_origin(request)
+        report, _ = await report_for(request, selection.week)
+        response.headers["Cache-Control"] = "private, no-store"
+        return report
 
     return app
 

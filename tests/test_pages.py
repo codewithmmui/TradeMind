@@ -74,3 +74,52 @@ def test_upload_page_and_manual_form(tmp_path: Path):
         assert "1 closed trade" in accepted.text
         assert "1 trade added." in accepted.text
         assert client.get("/api/analytics").json()["metrics"]["net_pnl_paise"] == 2000
+
+
+def test_coach_page_and_api_have_the_same_template_report(tmp_path: Path, monkeypatch):
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    with TestClient(create_app(tmp_path / "pages.db")) as client:
+        page = client.get("/coach")
+        assert page.status_code == 200
+        assert "Generate report" in page.text
+        assert "Weekly summary" not in page.text
+
+        week = "2026-10-14"
+        page = client.post("/coach", data={"week": week}, headers=ORIGIN)
+        result = client.post("/api/coach", json={"week": week}, headers=ORIGIN)
+        assert page.status_code == result.status_code == 200
+        assert result.headers["cache-control"] == "private, no-store"
+        report = result.json()
+        assert report["mode"] == "template"
+        assert report["week_start"] == "2026-10-12"
+        assert len(report["habits"]) == 3
+        assert html.escape(report["summary"], quote=False) in page.text
+        assert report["next_week_rule"] in page.text
+        assert "Educational tool, not financial advice." in page.text
+        assert client.post("/api/coach", json={"week": week}).status_code == 403
+
+
+def test_coach_uses_configured_provider_only_when_report_requested(tmp_path: Path, monkeypatch):
+    from dataclasses import replace
+
+    from app import main
+    from app.coach import template_report
+
+    seen_config = []
+
+    async def mocked_coach(activity, *, api_key, model):
+        seen_config.append((api_key, model))
+        fallback = template_report(activity)
+        return replace(fallback, mode="openai", summary="Mocked provider summary.")
+
+    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
+    monkeypatch.setenv("OPENAI_MODEL", "test-model")
+    monkeypatch.setattr(main, "generate_report", mocked_coach)
+    with TestClient(create_app(tmp_path / "pages.db")) as client:
+        assert "weekly totals and pattern counts" in client.get("/coach").text
+        assert seen_config == []
+        page = client.post("/coach", data={"week": "2026-10-14"}, headers=ORIGIN)
+        assert page.status_code == 200
+        assert "Mocked provider summary." in page.text
+        assert "OpenAI-assisted" in page.text
+        assert seen_config == [("test-key", "test-model")]

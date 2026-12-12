@@ -16,7 +16,7 @@
                 <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>TradeMind
             </a>
             <nav aria-label="Main navigation" class="main-nav">
-                {% for href, name in [('/', 'Dashboard'), ('/flags', 'Flagged trades')] %}
+                {% for href, name in [('/', 'Dashboard'), ('/flags', 'Flagged trades'), ('/coach', 'AI Coach')] %}
                 <a href="{{ href }}"{% if request.url.path == href %} aria-current="page"{% endif %}>{{ name }}</a>
                 {% endfor %}
             </nav>
