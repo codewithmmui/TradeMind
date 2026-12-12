@@ -36,7 +36,9 @@
 
 **Commits and pull requests.** [Stage 2 commit `7084668739316b15c7592c84263244feafb1a091`](https://github.com/codewithmmui/TradeMind/commit/7084668739316b15c7592c84263244feafb1a091), [PR #1](https://github.com/codewithmmui/TradeMind/pull/1).
 
-**Review.** Codex review was requested and findings are pending. [Review request](https://github.com/codewithmmui/TradeMind/pull/1#issuecomment-7649606656)
+**Review.** Codex completed the review of `7084668` with no findings to fix or dispute. [Review receipt](https://github.com/codewithmmui/TradeMind/pull/1#issuecomment-7649623475)
+
+**Pre-merge follow-up.** The user asked for AGENTS.md, review triage, and a usable demo after free Render resets. Codex added the agent guide and documented idempotent startup seeding into a shared synthetic journal plus a visible temporary-upload notice. [Agent guide commit](https://github.com/codewithmmui/TradeMind/commit/06c2aa5)
 
 ## 3. Build
 
