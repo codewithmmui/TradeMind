@@ -40,6 +40,8 @@
 
 **Pre-merge follow-up.** The user asked for AGENTS.md, review triage, and a usable demo after free Render resets. Codex added the agent guide and documented idempotent startup seeding into a shared synthetic journal plus a visible temporary-upload notice. [Agent guide commit](https://github.com/codewithmmui/TradeMind/commit/06c2aa5)
 
+**Merged to main.** [Squash commit `aab959fb706932642e5bba68edc0ab20abccac72`](https://github.com/codewithmmui/TradeMind/commit/aab959fb706932642e5bba68edc0ab20abccac72)
+
 ## 3. Build
 
 Pending.
