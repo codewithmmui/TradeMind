@@ -30,11 +30,13 @@
 
 **Prompt used.** The original brief specified “Stage 2 (Plan): write docs/plan.md with milestones, architecture and the data model before writing code.” The follow-up asked Codex to publish Stage 1 and “Then continue with Stage 2 as planned.”
 
-**Codex capabilities and model.** GPT-6 in the Codex workspace, with Git CLI, the GitHub connector for repository inspection, workspace editing, and web research on Render and OpenAI behavior.
+**Codex capabilities and model.** GPT-6 in the Codex workspace, with Git CLI, the GitHub connector for repository inspection and pull request actions, workspace editing, and web research on Render and OpenAI behavior.
 
 **Key decisions.** Normalize trade times to UTC and use IST for reporting. Compare sizes by INR entry notional and document detector boundaries and baselines as defaults. Keep each browser journal scoped to its own records. Use numerical aggregates in the optional coaching API request. Keep the free Render deployment and disclose SQLite's ephemeral storage there.
 
-**Commits and pull requests.** Plan changes are tracked on the [`docs/stage-2-plan` branch](https://github.com/codewithmmui/TradeMind/tree/docs/stage-2-plan).
+**Commits and pull requests.** [Stage 2 commit `7084668739316b15c7592c84263244feafb1a091`](https://github.com/codewithmmui/TradeMind/commit/7084668739316b15c7592c84263244feafb1a091), [PR #1](https://github.com/codewithmmui/TradeMind/pull/1).
+
+**Review.** Codex review was requested and findings are pending. [Review request](https://github.com/codewithmmui/TradeMind/pull/1#issuecomment-7649606656)
 
 ## 3. Build
 
