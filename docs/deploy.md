@@ -9,6 +9,7 @@ The live URL is **PENDING – owner deploys on Render**.
 3. Name the Blueprint `trademind`, select the `main` branch, and keep `render.yaml` as the Blueprint path.
 4. Confirm the proposed `trademind` web service uses the **Free** plan. If you want OpenAI-assisted reports, enter `OPENAI_API_KEY` in the Blueprint form. A blank key uses template reports. Click **Deploy Blueprint**. [Render Blueprint setup](https://render.com/docs/infrastructure-as-code#setup)
 5. Wait for the service to go live. Open the service URL and check that the dashboard shows 300 closed synthetic trades and the temporary-upload notice. Append `/healthz` to the URL and check for `{"status":"ok"}`.
+6. In the GitHub repository, open **Settings → Secrets and variables → Actions → Variables**. Add a repository variable called `LIVE_URL` with the service's base URL. The daily workflow appends `/healthz`.
 
 To add or rotate the key later, open the Render service, choose **Environment**, set `OPENAI_API_KEY`, then save and deploy the change. The Blueprint's `sync: false` setting keeps the value out of the repository. Keep the key blank or remove it to use the built-in coach. [Render environment variables](https://render.com/docs/configure-environment-variables)
 

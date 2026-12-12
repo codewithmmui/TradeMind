@@ -1,0 +1,52 @@
+name: Live demo health check
+
+on:
+  schedule:
+    - cron: "15 6 * * *"
+
+concurrency:
+  group: live-demo-health-check
+
+jobs:
+  health:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Check the live demo
+        id: probe
+        continue-on-error: true
+        env:
+          LIVE_URL: ${{ vars.LIVE_URL }}
+        run: |
+          if [[ -z "$LIVE_URL" ]]; then
+            echo "Health check skipped because LIVE_URL is unset." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          body="$RUNNER_TEMP/health.json"
+          status=$(curl --silent --show-error --fail --proto '=http,https' \
+            --connect-timeout 10 --max-time 45 --retry 2 --retry-all-errors --retry-max-time 90 \
+            --output "$body" --write-out '%{http_code}' -- "${LIVE_URL%/}/healthz")
+          if [[ "$status" != 2?? ]] || ! jq -e '.status == "ok"' "$body" >/dev/null; then
+            echo "The live demo did not return healthy JSON." >&2
+            exit 1
+          fi
+          echo "The live demo returned healthy JSON." >> "$GITHUB_STEP_SUMMARY"
+      - name: Open an issue for the outage
+        if: steps.probe.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Live demo health check failed"
+          matches=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues?state=open&per_page=100" \
+            --jq '.[] | select(.pull_request == null and .title == "Live demo health check failed") | .html_url')
+          if [[ -n "$matches" ]]; then
+            echo "An open outage issue already exists." >> "$GITHUB_STEP_SUMMARY"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" \
+              --body "The scheduled request to the configured live demo's /healthz endpoint failed. [Check the workflow run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)."
+          fi
+      - name: Mark the run as failed
+        if: steps.probe.outcome == 'failure'
+        run: exit 1

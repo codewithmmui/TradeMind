@@ -156,10 +156,15 @@ The browser smoke test starts its own local server and isolated database. To ref
 
 The live URL is **PENDING – owner deploys on Render**. The repository includes a Blueprint for a free Docker web service. Follow the [deployment guide](docs/deploy.md#deploy-on-render) to connect it and optionally enable OpenAI coaching.
 
+## Automation
+
+**Weekly synthetic report** runs on Mondays at 09:00 IST (03:30 UTC). In GitHub Actions, choose **Weekly synthetic report → Run workflow** to run it on demand. The report covers the latest week in the sample CSV, appears in the job summary, and can be downloaded as a Markdown artifact. To generate the same report from the quickstart checkout, run `.venv/bin/python -m sample_data.weekly_report`.
+
+The daily health check skips until the owner sets the `LIVE_URL` Actions repository variable to the deployed service's base URL. A failed `/healthz` probe opens an issue unless an outage issue is already open. Dependabot checks pip, GitHub Actions, and Docker weekly.
+
 ## Roadmap
 
 - Deploy the public Render demo and add its URL.
-- Publish a weekly sample-only review as a GitHub Actions artifact.
 
 [User guide](docs/user-guide.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Codex evidence](docs/evidence-pack.md)
 
