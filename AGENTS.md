@@ -11,6 +11,7 @@ TradeMind is an educational trading journal for retail swing traders in NSE equi
 - `docs/` contains the [plan](docs/plan.md), [user guide](docs/user-guide.md), [review findings](docs/review.md), [deployment guide](docs/deploy.md), [evidence pack](docs/evidence-pack.md), and screenshots.
 - `.github/workflows/ci.yml` runs lint, tests, typing, security checks, and the Chromium smoke journey.
 - `.github/workflows/release.yml` publishes the versioned container to GHCR and creates the GitHub Release.
+- `.github/workflows/weekly-report.yml` generates the synthetic weekly review. `.github/workflows/health-check.yml` checks the live demo when the `LIVE_URL` repository variable is set.
 - `pyproject.toml` declares runtime dependencies and the `dev`, `e2e`, and `review` extras. `Dockerfile` and `.dockerignore` describe the container build.
 - `render.yaml` defines the free Docker web service and `/healthz` probe.
 - `README.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `LICENSE`, and `.env.example` cover project use, contributing, changes, licensing, and environment settings.
@@ -51,6 +52,8 @@ CI enforces at least 85% overall application line coverage. Keep analytics and d
 - Use small conventional commits. Open pull requests for major features, request `@codex review`, and record findings, fixes, and actual commit or PR links in the evidence pack at each stage. Stop at stage boundaries as directed.
 
 ## Detector rules
+
+Use the [add-detector skill](skills/add-detector/SKILL.md) when adding or changing a pattern rule.
 
 Position size is entry price times quantity, in INR. See [the plan](docs/plan.md#pattern-rules) for date attribution, event ordering, and evidence fields.
 
