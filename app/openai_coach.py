@@ -33,6 +33,7 @@ class ReportText(BaseModel):
 
 
 def read_model_text(payload: dict[str, Any]) -> ReportText:
+    """Validate structured text from a completed, non-refused Responses API result."""
     if payload["status"] != "completed":
         raise ValueError("The provider did not complete the report.")
     parts = [
@@ -47,6 +48,12 @@ def read_model_text(payload: dict[str, Any]) -> ReportText:
 async def generate_report(
     activity: WeeklyActivity, *, api_key: str | None, model: str = DEFAULT_MODEL
 ) -> WeeklyReport:
+    """Use aggregate-only OpenAI coaching when configured, with a template fallback.
+
+    Keep week boundaries and supported habits from local data in either mode.
+    Return the deterministic report when the provider is absent, exceeds the
+    deadline, or returns an error or invalid output.
+    """
     baseline = template_report(activity)
     if not api_key:
         return baseline
