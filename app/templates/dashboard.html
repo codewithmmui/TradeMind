@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Trading journal</h1>
+{% if live_demo %}
+<p class="notice">Uploads on the live demo are temporary. Keep your own copy. The service can clear uploaded trades when it sleeps, restarts, or redeploys.</p>
+{% endif %}
+{% if preview %}<p>Viewing the shared synthetic demo.</p>{% endif %}
+{% if added is not none %}<p role="status">{{ added }} trades added.</p>{% endif %}
+<p>{{ metrics.trade_count }} closed {{ "trade" if metrics.trade_count == 1 else "trades" }} · Net P&amp;L ₹{{ "{:,.2f}".format(metrics.net_pnl_paise / 100) }}</p>
+<form action="/trades/import" method="post" enctype="multipart/form-data">
+    <label for="file">Trade CSV</label>
+    <input type="file" id="file" name="file" accept=".csv,text/csv" required>
+    <button type="submit">Upload CSV</button>
+</form>
+<form action="/trades/demo" method="post">
+    <button type="submit">Load demo data</button>
+</form>
+{% if flags %}
+<section aria-label="Flagged trades">
+    <details>
+        <summary>{{ flags|length }} pattern flags</summary>
+        <ul>
+        {% for flag in flags|reverse %}
+            <li><strong>{{ symbols[flag.trade_id] }} · {{ flag.pattern.value|replace("_", " ")|capitalize }}</strong>
+                <span>{{ flag.reason }}</span></li>
+        {% endfor %}
+        </ul>
+    </details>
+</section>
+{% endif %}
+{% endblock %}

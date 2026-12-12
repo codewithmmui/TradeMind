@@ -44,7 +44,21 @@
 
 ## 3. Build
 
-Pending.
+**What Codex did.** Built the Python 3.12 FastAPI scaffold, scoped SQLModel/SQLite journals, transactional CSV upload, manual trade API, and synthetic demo loading. Implemented pandas metrics and all six detectors with hand-built fixtures. Connected the core to a Jinja2 page and a scoped analytics endpoint with per-trade flag reasons.
+
+**Prompt used.** After the Stage 2 merge, the user asked to “scaffold the FastAPI app, models, CSV import, metrics module and the six pattern detectors as defined in plan.md” on `feat/stage-3-core`, write metric and detector unit tests alongside the code, open PR #2, and request Codex review.
+
+**Codex capabilities and model.** GPT-6 in the Codex workspace. Used the shell, Git CLI, the GitHub connector, Ruff, pytest, coverage, and FastAPI TestClient.
+
+**Key decisions.** Seed the 300 synthetic trades into an isolated preview journal when the database starts empty. A visitor’s first write creates a separate journal. Exact batch retries use normalized trade values and row indexes to avoid duplicate inserts. Look up metrics and flags through the same journal scope and show a temporary-upload notice on the live demo.
+
+**Verification.** Ruff check and format check passed. Pytest passed 17 tests with 100% line coverage in both `app.analytics` and `app.patterns`. The synthetic generator reproduced the checked-in CSV and its fixtures exercised all six detectors. The installed Starlette TestClient emitted a deprecation warning for its HTTPX backend.
+
+**Commits.** [App, storage, and CSV](https://github.com/codewithmmui/TradeMind/commit/052eddf9f8e93b4f01ea9d1db98765abc56884c1), [metrics and tests](https://github.com/codewithmmui/TradeMind/commit/8bc14883da6f739be7ca1b2c86dc3b2f9d25bb1c), [detectors and tests](https://github.com/codewithmmui/TradeMind/commit/ebcb2166379e0b3b6db373b607d0061afc1027bb), [analytics endpoint and UI](https://github.com/codewithmmui/TradeMind/commit/631ac7e0f2d4fda773cec1c4b4c74d0aa863a62b).
+
+**Core review.** Codex completed its review of `6c00c5c` and reported no findings. The PR had no inline review threads. [PR #2](https://github.com/codewithmmui/TradeMind/pull/2) · [Review receipt](https://github.com/codewithmmui/TradeMind/pull/2#issuecomment-7649783022)
+
+**Pre-merge fix.** Updated the development dependencies to use Starlette's supported HTTPX2 TestClient backend. All 17 tests passed with warnings treated as errors. [TestClient fix](https://github.com/codewithmmui/TradeMind/commit/eae5c9d6d61e74158d93fccf2c73fc96952b41ea)
 
 ## 4. Test
 
