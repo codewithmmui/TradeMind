@@ -1,5 +1,16 @@
 # TradeMind Codex evidence pack
 
+| Stage | What was done | Codex capabilities | Models used | Key evidence |
+| --- | --- | --- | --- | --- |
+| [1. Understand](#1-understand) | Defined the audience, problem, and acceptance criteria. | Workspace inspection and editing, Git CLI | GPT-6 | [Stage 1 commit](https://github.com/codewithmmui/TradeMind/commit/3cbf8d84fe0d300d206adcd12da291a424c97d05) |
+| [2. Plan](#2-plan) | Specified architecture, journal schema, detector rules, milestones, and demo reset behavior. | Git CLI, GitHub connector, Codex PR review, official docs | GPT-6 | [PR #1](https://github.com/codewithmmui/TradeMind/pull/1) |
+| [3. Build](#3-build) | Built the journal, analytics, detectors, dashboard, and weekly coach. | Git CLI, GitHub connector, Codex PR review, OpenAI docs skill, pytest and TestClient | GPT-6. GPT-6 Luna is the configurable app default and was mocked in tests. | [Core PR #2](https://github.com/codewithmmui/TradeMind/pull/2) · [UI and coach PR #3](https://github.com/codewithmmui/TradeMind/pull/3) |
+| [4. Test](#4-test) | Added edge cases, journal isolation, exact demo counts, Chromium smoke tests, and an 85% coverage gate. | Git CLI, GitHub connector, Codex PR review, pytest, Playwright, GitHub Actions | GPT-6 | [PR #4](https://github.com/codewithmmui/TradeMind/pull/4) · [Passing CI](https://github.com/codewithmmui/TradeMind/actions/runs/48964323368) |
+| [5. Review](#5-review) | Audited the full repository and fixed security, typing, performance, and accessibility issues. | Git CLI, GitHub connector, Codex PR review, mypy, Bandit, pip-audit, GitHub Actions | GPT-6 | [PR #5](https://github.com/codewithmmui/TradeMind/pull/5) · [Findings](review.md) |
+| [6. Document](#6-document) | Wrote the guides, captured the synthetic demo, documented public functions, and verified setup instructions. | Git CLI, GitHub connector, Playwright, Actions, Docker verification | GPT-6. The screenshots use the deterministic coach. | [Guides commit](https://github.com/codewithmmui/TradeMind/commit/d4e8083e28470ddf2e0df051d1197b15ef0d28b8) · [Screenshots commit](https://github.com/codewithmmui/TradeMind/commit/d57bed3523f5d047a55f85e1ac181b06662a938b) |
+
+The GitHub review receipts identify Codex review activity and the reviewed commit. They do not identify the review model.
+
 ## 1. Understand
 
 **What Codex did.** Inspected the empty workspace and translated the project brief into a problem statement, user definition, and acceptance criteria.
