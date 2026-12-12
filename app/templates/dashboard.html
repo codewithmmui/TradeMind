@@ -1,31 +1,68 @@
 {% extends "base.html" %}
+{% block title %}Dashboard · TradeMind{% endblock %}
+{% block head %}
+<script defer src="{{ url_for('static', path='vendor/chart-4.6.3.umd.min.js') }}"></script>
+<script defer src="{{ url_for('static', path='dashboard.js') }}"></script>
+{% endblock %}
 {% block content %}
-<h1>Trading journal</h1>
-{% if live_demo %}
-<p class="notice">Uploads on the live demo are temporary. Keep your own copy. The service can clear uploaded trades when it sleeps, restarts, or redeploys.</p>
+<div class="page-heading">
+    <div>
+        <h1>Trading dashboard</h1>
+        <p class="muted">{{ metrics.trade_count }} closed {{ "trade" if metrics.trade_count == 1 else "trades" }} · NSE equities · INR</p>
+    </div>
+    <div class="actions">
+        <a class="button secondary" href="/trades/import">Upload CSV</a>
+        <a class="button primary" href="/trades/new">Add trade</a>
+    </div>
+</div>
+{% if preview %}
+<div class="preview-strip">
+    <p><strong>Synthetic demo</strong><br><span class="muted">Explore the sample journal or load a copy into your own.</span></p>
+    <form action="/trades/demo" method="post"><button class="button secondary">Load demo data</button></form>
+</div>
+{% else %}
+<form action="/trades/demo" method="post" class="demo-action"><button class="button secondary">Load demo data</button></form>
 {% endif %}
-{% if preview %}<p>Viewing the shared synthetic demo.</p>{% endif %}
-{% if added is not none %}<p role="status">{{ added }} trades added.</p>{% endif %}
-<p>{{ metrics.trade_count }} closed {{ "trade" if metrics.trade_count == 1 else "trades" }} · Net P&amp;L ₹{{ "{:,.2f}".format(metrics.net_pnl_paise / 100) }}</p>
-<form action="/trades/import" method="post" enctype="multipart/form-data">
-    <label for="file">Trade CSV</label>
-    <input type="file" id="file" name="file" accept=".csv,text/csv" required>
-    <button type="submit">Upload CSV</button>
-</form>
-<form action="/trades/demo" method="post">
-    <button type="submit">Load demo data</button>
-</form>
-{% if flags %}
-<section aria-label="Flagged trades">
-    <details>
-        <summary>{{ flags|length }} pattern flags</summary>
-        <ul>
-        {% for flag in flags|reverse %}
-            <li><strong>{{ symbols[flag.trade_id] }} · {{ flag.pattern.value|replace("_", " ")|capitalize }}</strong>
-                <span>{{ flag.reason }}</span></li>
-        {% endfor %}
-        </ul>
-    </details>
-</section>
+{% if added is not none %}
+<p class="notice success" role="status">{{ added }} {{ "trade" if added == 1 else "trades" }} added.</p>
 {% endif %}
+<dl class="stat-grid">
+    <div class="stat highlight"><dt>Net P&amp;L</dt><dd class="{{ 'negative' if metrics.net_pnl_paise < 0 else 'positive' }}">{{ metrics.net_pnl_paise|inr }}</dd></div>
+    <div class="stat"><dt>Win rate</dt><dd>{{ "{:.1%}".format(metrics.win_rate) if metrics.win_rate is not none else "—" }}</dd></div>
+    <div class="stat"><dt>Average win</dt><dd>{{ metrics.average_win_paise|inr }}</dd></div>
+    <div class="stat"><dt>Average loss</dt><dd>{{ metrics.average_loss_paise|inr }}</dd></div>
+    <div class="stat"><dt>Expectancy / trade</dt><dd>{{ metrics.expectancy_paise|inr }}</dd></div>
+    <div class="stat"><dt>Profit factor</dt><dd>{{ "∞" if metrics.profit_factor_unbounded else ("{:.2f}".format(metrics.profit_factor) if metrics.profit_factor is not none else "—") }}</dd></div>
+    <div class="stat"><dt>Max drawdown</dt><dd>{{ metrics.max_drawdown_paise|inr }}</dd></div>
+    <div class="stat"><dt>Average hold</dt><dd>{{ "{:.1f} h".format(metrics.average_holding_seconds / 3600) if metrics.average_holding_seconds is not none else "—" }}</dd></div>
+</dl>
+<div class="chart-grid">
+    <section class="panel equity-panel">
+        <h2>Equity curve</h2><p class="muted">Cumulative realized P&amp;L after fees</p>
+        <div class="chart"><canvas id="equity-chart" role="img" aria-label="Cumulative realized P&amp;L by close date">Current net P&amp;L is {{ metrics.net_pnl_paise|inr }}.</canvas></div>
+    </section>
+    <section class="panel">
+        <div class="panel-heading"><h2>Pattern counts</h2><a href="/flags">View flags</a></div>
+        <div class="chart"><canvas id="pattern-chart" role="img" aria-label="Number of flags by pattern"></canvas></div>
+        <details><summary>Pattern counts table</summary><dl class="data-list">{% for label, count in pattern_counts.items() %}<div><dt>{{ label }}</dt><dd>{{ count }}</dd></div>{% endfor %}</dl></details>
+    </section>
+    <section class="panel">
+        <h2>P&amp;L by weekday</h2><p class="muted">Closing day in IST</p>
+        <div class="chart"><canvas id="weekday-chart" role="img" aria-label="Realized P&amp;L by closing weekday"></canvas></div>
+        <details><summary>Weekday totals</summary><dl class="data-list">{% for label, pnl in metrics.pnl_by_weekday.items() %}<div><dt>{{ label }}</dt><dd>{{ pnl|inr }}</dd></div>{% else %}<p>No realized trades.</p>{% endfor %}</dl></details>
+    </section>
+    <section class="panel">
+        <h2>P&amp;L by symbol</h2><p class="muted">Up to 12 symbols by absolute P&amp;L</p>
+        <div class="chart"><canvas id="symbol-chart" role="img" aria-label="Realized P&amp;L by symbol"></canvas></div>
+        <details><summary>All symbol totals</summary><dl class="data-list">{% for label, pnl in metrics.pnl_by_symbol.items() %}<div><dt>{{ label }}</dt><dd>{{ pnl|inr }}</dd></div>{% else %}<p>No realized trades.</p>{% endfor %}</dl></details>
+    </section>
+</div>
+<div class="breakdowns">
+    {% for heading, buckets in [('P&L by closing hour (IST)', metrics.pnl_by_hour), ('P&L by setup', metrics.pnl_by_setup)] %}
+    <details class="panel"><summary>{{ heading }}</summary><dl class="data-list">
+        {% for label, pnl in buckets.items() %}<div><dt>{{ label }}</dt><dd>{{ pnl|inr }}</dd></div>{% else %}<p>No realized trades.</p>{% endfor %}
+    </dl></details>
+    {% endfor %}
+</div>
+<script type="application/json" id="dashboard-data">{{ chart_data|tojson }}</script>
 {% endblock %}

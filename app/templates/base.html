@@ -3,21 +3,31 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="same-origin">
     <title>{% block title %}TradeMind{% endblock %}</title>
-    <style>
-        :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #12181b; color: #eef2f3; }
-        body { margin: auto; max-width: 65rem; padding: 1.25rem; line-height: 1.55; }
-        a { color: #8ee3ca; }
-        button, input { font: inherit; }
-        button { padding: .35rem .65rem; }
-        form { margin-block: 1rem; }
-        input[type=file] { max-width: 100%; }
-        .notice { border-inline-start: .25rem solid #efc16b; padding: .5rem .8rem; background: #2d271a; }
-    </style>
+    <link rel="stylesheet" href="{{ url_for('static', path='theme.css') }}">
+    {% block head %}{% endblock %}
 </head>
 <body>
-    <header><a href="/">TradeMind</a></header>
-    <main>{% block content %}{% endblock %}</main>
-    <footer><p>Educational tool, not financial advice.</p></footer>
+    <a class="skip-link" href="#content">Skip to content</a>
+    <header class="site-header">
+        <div class="shell topbar">
+            <a class="brand" href="/" aria-label="TradeMind home">
+                <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>TradeMind
+            </a>
+            <nav aria-label="Main navigation" class="main-nav">
+                {% for href, name in [('/', 'Dashboard'), ('/flags', 'Flagged trades'), ('/coach', 'AI Coach')] %}
+                <a href="{{ href }}"{% if request.url.path == href %} aria-current="page"{% endif %}>{{ name }}</a>
+                {% endfor %}
+            </nav>
+        </div>
+    </header>
+    <main class="shell main" id="content">
+        {% if live_demo %}
+        <p class="notice">Uploads on the live demo are temporary. Keep your own copy. The service can clear uploaded trades when it sleeps, restarts, or redeploys.</p>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+    <footer class="shell site-footer">Educational tool, not financial advice.</footer>
 </body>
 </html>

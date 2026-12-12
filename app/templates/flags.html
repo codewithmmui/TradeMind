@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Flagged trades · TradeMind{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>Flagged trades</h1><p class="muted">{{ total }} {{ "flag" if total == 1 else "flags" }}{% if preview %} · Synthetic demo{% endif %}</p></div></div>
+<section class="panel">
+    <form action="/flags" method="get" class="filter">
+        <label for="pattern">Pattern</label>
+        <select name="pattern" id="pattern">
+            <option value="">All patterns</option>
+            {% for pattern in patterns %}<option value="{{ pattern.value }}"{% if selected == pattern %} selected{% endif %}>{{ pattern.label }}</option>{% endfor %}
+        </select>
+        <button class="button secondary">Apply filter</button>
+    </form>
+    {% if flags %}
+    <div class="table-wrap">
+        <table class="flag-table">
+            <thead><tr><th scope="col">Trade</th><th scope="col">Pattern</th><th scope="col">Reason</th></tr></thead>
+            <tbody>{% for flag in flags %}<tr>
+                <td><strong>{{ symbols[flag.trade_id] }}</strong> <span class="muted">#{{ flag.trade_id }}</span><br><small>{{ flag.occurred_at|ist }} IST</small></td>
+                <td>{{ flag.pattern.label }}</td><td>{{ flag.reason }}</td>
+            </tr>{% endfor %}</tbody>
+        </table>
+    </div>
+    {% else %}<p class="empty">No trades triggered this filter.</p>{% endif %}
+    {% if last_page > 1 %}
+    <nav class="pagination" aria-label="Flag pages">
+        {% set filter = '&pattern=' ~ selected.value if selected else '' %}
+        {% if page > 1 %}<a href="?page={{ page - 1 }}{{ filter }}">Previous</a>{% endif %}
+        <span>Page {{ page }} of {{ last_page }}</span>
+        {% if page < last_page %}<a href="?page={{ page + 1 }}{{ filter }}">Next</a>{% endif %}
+    </nav>
+    {% endif %}
+</section>
+{% endblock %}

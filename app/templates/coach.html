@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}AI Coach · TradeMind{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div><h1>AI Coach</h1><p class="muted">Weekly journal review{% if preview %} · Synthetic demo{% endif %}</p></div>
+</div>
+<section class="panel">
+    <form action="/coach" method="post" class="filter">
+        <label for="week">Date within the week (IST)</label>
+        <input type="date" id="week" name="week" value="{{ week.isoformat() }}" required>
+        <button class="button primary">Generate report</button>
+    </form>
+    {% if configured %}<p class="muted">OpenAI receives weekly totals and pattern counts. Individual trade records stay in TradeMind.</p>{% endif %}
+</section>
+{% if report %}
+<div class="coach-grid coach-summary">
+    <section class="panel">
+        <h2>Weekly summary</h2>
+        <p class="muted">
+            {{ report.week_start.strftime("%d %b") }} – {{ report.week_end.strftime("%d %b %Y") }}
+            · {{ "OpenAI-assisted" if report.mode == "openai" else "Template report" }}
+        </p>
+        <p>{{ report.summary }}</p>
+    </section>
+    <section class="panel">
+        <h2>Habits to fix</h2>
+        {% if report.habits %}
+        <ol class="coach-habits">
+            {% for habit in report.habits %}
+            <li><strong>{{ habit.pattern.label }}</strong> <span class="muted">· {{ habit.count }} {{ "flag" if habit.count == 1 else "flags" }}</span><br>{{ habit.description }}</li>
+            {% endfor %}
+        </ol>
+        {% else %}<p>No habits were flagged this week.</p>{% endif %}
+    </section>
+</div>
+<section class="panel coach-rule"><h2>Rule for next week</h2><p>{{ report.next_week_rule }}</p></section>
+{% endif %}
+{% endblock %}

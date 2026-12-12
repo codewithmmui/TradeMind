@@ -9,6 +9,7 @@ description = "An educational trading journal for NSE swing traders"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.115,<1",
+    "httpx2>=2.18,<3",
     "jinja2>=3.1,<4",
     "pandas>=2.2,<4",
     "python-multipart>=0.0.22,<1",
@@ -18,7 +19,6 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = [
-    "httpx2>=2.18,<3",
     "pytest>=8.3,<10",
     "pytest-cov>=6,<8",
     "ruff>=0.11,<1",
@@ -26,10 +26,11 @@ dev = [
 ]
 
 [tool.setuptools]
+include-package-data = false
 packages = ["app", "sample_data"]
 
 [tool.setuptools.package-data]
-app = ["templates/*.html"]
+app = ["templates/*.html", "static/*.*", "static/vendor/*.*"]
 sample_data = ["trades.csv"]
 
 [tool.pytest.ini_options]

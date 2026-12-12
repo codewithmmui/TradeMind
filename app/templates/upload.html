@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Upload CSV · TradeMind{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>Upload CSV</h1><p class="muted">Import closed trades into your journal.</p></div></div>
+<div class="form-layout">
+    <section class="panel form-panel">
+        {% if errors %}
+        <div class="notice error" role="alert"><strong>Could not import trades</strong><ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul></div>
+        {% endif %}
+        <form action="/trades/import" method="post" enctype="multipart/form-data" class="stack">
+            <label for="file">Trade CSV</label>
+            <input type="file" id="file" name="file" accept=".csv,text/csv" aria-describedby="csv-limit" required>
+            <p id="csv-limit" class="muted">UTF-8 CSV, up to 5 MiB and 10,000 rows.</p>
+            <div class="actions"><button class="button primary">Upload CSV</button><a class="button secondary" href="/">Cancel</a></div>
+        </form>
+    </section>
+    <aside class="panel">
+        <h2>CSV columns</h2>
+        <p><strong>Required</strong> <code>symbol, quantity, opened_at, closed_at, entry_price, exit_price</code></p>
+        <p><strong>Optional</strong> <code>side, fees, setup, target_price</code></p>
+        <p class="muted">Use INR for prices and fees. Enter ISO 8601 timestamps such as <code>2026-08-03T10:00</code>. Timestamps without a timezone use IST.</p>
+    </aside>
+</div>
+{% endblock %}

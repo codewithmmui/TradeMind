@@ -1,18 +1,24 @@
 import os
+from collections import Counter
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
+from datetime import date, datetime
 from pathlib import Path
+from typing import Annotated
 
-from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi import FastAPI, Form, HTTPException, Query, Request, Response
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from pydantic import BaseModel, ValidationError
 from sqlalchemy.engine import Engine
 from sqlmodel import Session, select
 from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import UploadFile
 
 from .analytics import calculate_metrics
+from .coach import WeeklyReport, week_start_for, weekly_activity
 from .csv_import import MAX_CSV_BYTES, TradeCSVError, parse_trade_csv
 from .db import (
     DEMO_TOKEN_HASH,
@@ -24,12 +30,33 @@ from .db import (
     new_journal,
     token_hash,
 )
-from .models import Source, Trade, TradeInput
-from .patterns import detect_patterns
+from .models import IST, Source, Trade, TradeInput
+from .openai_coach import DEFAULT_MODEL, generate_report
+from .patterns import Pattern, detect_patterns
 
 JOURNAL_COOKIE = "trademind_journal"
 MAX_MULTIPART_BYTES = MAX_CSV_BYTES + 64 * 1024
-TEMPLATES = Jinja2Templates(directory=Path(__file__).parent / "templates")
+APP_PATH = Path(__file__).parent
+TEMPLATES = Jinja2Templates(directory=APP_PATH / "templates")
+FLAG_PAGE_SIZE = 30
+
+
+class CoachRequest(BaseModel):
+    week: date | None = None
+
+
+def format_inr(paise: int | float | None) -> str:
+    if paise is None:
+        return "—"
+    sign = "−" if paise < 0 else ""
+    return f"{sign}₹{abs(paise) / 100:,.2f}"
+
+
+def format_ist(value: datetime) -> str:
+    return value.astimezone(IST).strftime("%d %b %Y, %H:%M")
+
+
+TEMPLATES.env.filters.update(inr=format_inr, ist=format_ist)
 
 
 def require_same_origin(request: Request) -> None:
@@ -90,6 +117,16 @@ def create_app(database_path: Path | None = None, *, live_demo: bool | None = No
             engine.dispose()
 
     app = FastAPI(title="TradeMind", lifespan=lifespan)
+    app.mount("/static", StaticFiles(directory=APP_PATH / "static"), name="static")
+
+    def render(request: Request, name: str, status_code: int = 200, **context) -> Response:
+        return TEMPLATES.TemplateResponse(
+            request=request,
+            name=name,
+            status_code=status_code,
+            headers={"Cache-Control": "private, no-store"},
+            context={"live_demo": live_demo, **context},
+        )
 
     @app.get("/healthz")
     def health() -> dict:
@@ -105,20 +142,58 @@ def create_app(database_path: Path | None = None, *, live_demo: bool | None = No
     def dashboard(request: Request, added: int | None = None) -> Response:
         trades, preview = read_trades(request)
         metrics = calculate_metrics(trades)
-        flags = detect_patterns(trades)
-        symbols = {trade.trade_id: trade.symbol for trade in trades}
-        return TEMPLATES.TemplateResponse(
-            request=request,
-            name="dashboard.html",
-            headers={"Cache-Control": "private, no-store"},
-            context={
-                "metrics": metrics,
-                "flags": flags,
-                "symbols": symbols,
-                "preview": preview,
-                "live_demo": live_demo,
-                "added": added,
-            },
+        counts = Counter(flag.pattern for flag in detect_patterns(trades))
+        pattern_counts = {pattern.label: counts[pattern] for pattern in Pattern}
+        chart_data = {
+            "equity": [point.equity_paise for point in metrics.equity_curve],
+            "close_dates": [
+                point.closed_at.isoformat() if point.closed_at is not None else None
+                for point in metrics.equity_curve
+            ],
+            "weekday": metrics.pnl_by_weekday,
+            "symbol": metrics.pnl_by_symbol,
+            "patterns": pattern_counts,
+        }
+        return render(
+            request,
+            "dashboard.html",
+            metrics=metrics,
+            pattern_counts=pattern_counts,
+            chart_data=chart_data,
+            preview=preview,
+            added=added,
+        )
+
+    @app.get("/flags", response_class=HTMLResponse)
+    def flagged_trades(
+        request: Request,
+        pattern: str = "",
+        page: Annotated[int, Query(ge=1)] = 1,
+    ) -> Response:
+        try:
+            selected = Pattern(pattern) if pattern else None
+        except ValueError as error:
+            raise HTTPException(422, "Choose a known pattern.") from error
+        trades, preview = read_trades(request)
+        flags = [
+            flag
+            for flag in reversed(detect_patterns(trades))
+            if selected is None or flag.pattern == selected
+        ]
+        last_page = max(1, (len(flags) + FLAG_PAGE_SIZE - 1) // FLAG_PAGE_SIZE)
+        page = min(page, last_page)
+        offset = (page - 1) * FLAG_PAGE_SIZE
+        return render(
+            request,
+            "flags.html",
+            flags=flags[offset : offset + FLAG_PAGE_SIZE],
+            symbols={trade.trade_id: trade.symbol for trade in trades},
+            patterns=Pattern,
+            selected=selected,
+            total=len(flags),
+            page=page,
+            last_page=last_page,
+            preview=preview,
         )
 
     @app.get("/api/analytics")
@@ -132,6 +207,10 @@ def create_app(database_path: Path | None = None, *, live_demo: bool | None = No
                 "preview": preview,
             }
         )
+
+    @app.get("/trades/import", response_class=HTMLResponse)
+    def upload_page(request: Request) -> Response:
+        return render(request, "upload.html")
 
     @app.post("/trades/import")
     async def upload_trades(request: Request) -> Response:
@@ -156,12 +235,7 @@ def create_app(database_path: Path | None = None, *, live_demo: bool | None = No
             try:
                 trades = parse_trade_csv(data)
             except TradeCSVError as error:
-                return TEMPLATES.TemplateResponse(
-                    request=request,
-                    name="upload_error.html",
-                    context={"errors": error.errors},
-                    status_code=422,
-                )
+                return render(request, "upload.html", status_code=422, errors=error.errors)
             response = RedirectResponse("/", status_code=303)
             added = write_to_journal(
                 engine,
@@ -190,18 +264,90 @@ def create_app(database_path: Path | None = None, *, live_demo: bool | None = No
         response.headers["location"] = f"/?added={added}"
         return response
 
-    @app.post("/api/trades", status_code=201)
-    def add_trade(request: Request, response: Response, trade: TradeInput) -> dict:
-        require_same_origin(request)
-
+    def store_trade(request: Request, response: Response, trade: TradeInput) -> int:
         def insert_trade(session: Session, owner: int) -> int:
             record = Trade(journal_id=owner, **trade.storage_values())
             session.add(record)
             session.flush()
             return record.trade_id
 
-        trade_id = write_to_journal(engine, request, response, live_demo, insert_trade)
-        return {"id": trade_id}
+        return write_to_journal(engine, request, response, live_demo, insert_trade)
+
+    @app.get("/trades/new", response_class=HTMLResponse)
+    def add_trade_page(request: Request) -> Response:
+        return render(request, "trade_form.html", values={})
+
+    @app.post("/trades/new", response_class=HTMLResponse)
+    async def create_trade_from_form(request: Request) -> Response:
+        require_same_origin(request)
+        length = request.headers.get("content-length", "")
+        if not length.isdecimal() or len(length) > 5 or int(length) > 8192:
+            raise HTTPException(413, "The trade form is too large.")
+        async with request.form(max_fields=10, max_files=0) as form:
+            values = {field: value for field, value in form.items() if isinstance(value, str)}
+        try:
+            trade = TradeInput.model_validate(
+                {field: value for field, value in values.items() if value.strip()}
+            )
+        except ValidationError as error:
+            errors = []
+            for detail in error.errors(include_input=False, include_url=False):
+                field = " ".join(str(name).replace("_", " ") for name in detail["loc"]) or "trade"
+                errors.append(f"{field.capitalize()} · {detail['msg']}")
+            return render(request, "trade_form.html", status_code=422, values=values, errors=errors)
+        response = RedirectResponse("/?added=1", status_code=303)
+        await run_in_threadpool(store_trade, request, response, trade)
+        return response
+
+    @app.post("/api/trades", status_code=201)
+    def add_trade(request: Request, response: Response, trade: TradeInput) -> dict:
+        require_same_origin(request)
+        return {"id": store_trade(request, response, trade)}
+
+    @app.get("/coach", response_class=HTMLResponse)
+    def coach_page(request: Request, week: date | None = None) -> Response:
+        trades, preview = read_trades(request)
+        return render(
+            request,
+            "coach.html",
+            week=week_start_for(trades, week),
+            preview=preview,
+            configured=bool(os.environ.get("OPENAI_API_KEY")),
+        )
+
+    async def report_for(request: Request, week: date | None) -> tuple[WeeklyReport, bool]:
+        trades, preview = await run_in_threadpool(read_trades, request)
+        activity = await run_in_threadpool(weekly_activity, trades, week)
+        report = await generate_report(
+            activity,
+            api_key=os.environ.get("OPENAI_API_KEY"),
+            model=os.environ.get("OPENAI_MODEL") or DEFAULT_MODEL,
+        )
+        return report, preview
+
+    @app.post("/coach", response_class=HTMLResponse)
+    async def build_coach_page(
+        request: Request, week: Annotated[date | None, Form()] = None
+    ) -> Response:
+        require_same_origin(request)
+        report, preview = await report_for(request, week)
+        return render(
+            request,
+            "coach.html",
+            week=report.week_start,
+            report=report,
+            preview=preview,
+            configured=bool(os.environ.get("OPENAI_API_KEY")),
+        )
+
+    @app.post("/api/coach")
+    async def coach_api(
+        request: Request, response: Response, selection: CoachRequest
+    ) -> WeeklyReport:
+        require_same_origin(request)
+        report, _ = await report_for(request, selection.week)
+        response.headers["Cache-Control"] = "private, no-store"
+        return report
 
     return app
 

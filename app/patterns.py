@@ -29,6 +29,10 @@ class Pattern(StrEnum):
     SIZE_CREEP = "position_size_creep"
     TILT = "tilt_streak"
 
+    @property
+    def label(self) -> str:
+        return self.value.replace("_", " ").capitalize()
+
 
 @dataclass(frozen=True)
 class Flag:
