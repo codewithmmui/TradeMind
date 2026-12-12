@@ -22,7 +22,7 @@
 
 **Key decisions.** Treat demo data as the public walkthrough and keep findings traceable to trades. Carry the exact definition of position size, threshold formulas, how missing planned targets affect analysis, and trading timestamp conventions into Stage 2. Use up to three evidence-backed habits when a week supports fewer than three findings.
 
-**Commits and pull requests.** Stage 1 goes directly to `main` as requested. A follow-up commit records the published Stage 1 commit hash.
+**Commits and pull requests.** The evidence pack went directly to `main` as requested. [Stage 1 commit `3cbf8d84fe0d300d206adcd12da291a424c97d05`](https://github.com/codewithmmui/TradeMind/commit/3cbf8d84fe0d300d206adcd12da291a424c97d05)
 
 ## 2. Plan
 
