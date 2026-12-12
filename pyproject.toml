@@ -25,6 +25,8 @@ dev = [
     "starlette>=1.2.1,<2",
 ]
 
+e2e = ["playwright>=1.54,<2"]
+
 [tool.setuptools]
 include-package-data = false
 packages = ["app", "sample_data"]

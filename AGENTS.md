@@ -6,14 +6,14 @@ TradeMind is an educational trading journal for retail swing traders in NSE equi
 
 - `app/` contains FastAPI routes, SQLModel tables, SQLite persistence, CSV validation, pandas analytics, detector rules, and coach code.
 - `app/templates/` and `app/static/` contain Jinja2 pages, styles, and dashboard charts.
-- `tests/` contains small unit fixtures and FastAPI TestClient integration tests.
+- `tests/` contains unit and TestClient integration tests. `e2e/` contains the Playwright smoke test.
 - `sample_data/` contains the synthetic CSV and its generator.
 - `docs/` contains the [implementation plan](docs/plan.md) and [stage evidence](docs/evidence-pack.md).
 - `.github/workflows/` contains CI and the scheduled synthetic-data report once those workflows land.
 
 ## Local checks
 
-Once the corresponding Stage 3 files land, use Python 3.12 from the repository root.
+Use Python 3.12 from the repository root.
 
 ```sh
 python3.12 -m venv .venv
@@ -26,10 +26,18 @@ uvicorn app.main:app --reload
 ruff check .
 ruff format --check .
 pytest
-pytest --cov=app.analytics --cov=app.patterns --cov-report=term-missing
+pytest -W error --cov=app --cov-report=term-missing --cov-fail-under=85
 ```
 
-Keep line coverage at or above 80% in each analytics and detection module. Use a temporary SQLite database for integration tests, and mock the OpenAI API in the automated suite.
+CI gates overall application line coverage at 85%. Keep analytics and detector modules at or above 80% each. Use a temporary SQLite database for integration tests, and mock the OpenAI API in the automated suite.
+
+Install Chromium and run the browser smoke test separately.
+
+```sh
+python -m pip install -e '.[dev,e2e]'
+python -m playwright install chromium
+pytest -W error e2e
+```
 
 ## Coding conventions
 
