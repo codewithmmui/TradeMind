@@ -123,6 +123,7 @@ Position size is the value at entry, calculated as entry price times quantity. E
 Run from the root of the quickstart checkout. The Stage 5 review measured **99.10% overall application line coverage**. GitHub Actions enforces an 85% overall minimum and runs the browser journey on every push and pull request. [CI workflow](.github/workflows/ci.yml) · [Review evidence](docs/review.md#verification)
 
 ```sh
+.venv/bin/python -m pip install --upgrade pip
 .venv/bin/python -m pip install -e '.[dev,e2e,review]'
 .venv/bin/python -m ruff check .
 .venv/bin/python -m ruff format --check .

@@ -26,6 +26,7 @@ python3.12 -m venv .venv
 Run the same [checks documented in the README](README.md#testing-and-ci) before opening a PR.
 
 ```sh
+.venv/bin/python -m pip install --upgrade pip
 .venv/bin/python -m pip install -e '.[dev,e2e,review]'
 .venv/bin/python -m ruff check .
 .venv/bin/python -m ruff format --check .

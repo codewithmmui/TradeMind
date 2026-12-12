@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
       OPENAI_API_KEY: ""
@@ -35,6 +35,7 @@ jobs:
           trap 'kill "$server" 2>/dev/null || true' EXIT
           curl --fail --silent --show-error --retry 15 --retry-delay 1 --retry-all-errors http://127.0.0.1:8000/healthz
           curl --fail --silent --show-error http://127.0.0.1:8000/ | grep -F '300 closed trades'
+          .venv/bin/python -m pip install --upgrade pip
           .venv/bin/python -m pip install -e '.[dev,e2e,review]'
           .venv/bin/python -m playwright install --with-deps chromium
           .venv/bin/python -m e2e.capture_screenshots --output "$RUNNER_TEMP/screenshots"
