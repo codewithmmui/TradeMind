@@ -100,6 +100,8 @@
 
 **Pull request and review.** Codex reviewed `e3f65b2` and reported no findings. PR #4 had no inline review threads. [PR #4](https://github.com/codewithmmui/TradeMind/pull/4) · [Review receipt](https://github.com/codewithmmui/TradeMind/pull/4#issuecomment-7650132333)
 
+**Stage 4 merged to main.** [Squash commit `7069f663813a0f32802655309348a0d5c3a8eb04`](https://github.com/codewithmmui/TradeMind/commit/7069f663813a0f32802655309348a0d5c3a8eb04)
+
 ## 5. Review
 
 Pending.
