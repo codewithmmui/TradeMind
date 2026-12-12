@@ -99,3 +99,15 @@ def test_short_target_must_be_below_entry():
     data = CSV_HEADER.rstrip() + ",side,target_price\n" + VALID_ROW.rstrip() + ",short,110\n"
     with pytest.raises(TradeCSVError, match="short target must be below"):
         parse_trade_csv(data.encode())
+
+
+@pytest.mark.parametrize("symbol", ["ßYNTH", "SYNTHı", "रेल"])
+def test_unicode_symbols_do_not_normalize_to_ascii_tickers(symbol):
+    row = VALID_ROW.replace("SYNTHABC", symbol)
+    with pytest.raises(TradeCSVError, match="Row 2, symbol"):
+        parse_trade_csv((CSV_HEADER + row).encode())
+
+
+def test_unicode_setup_labels_are_preserved():
+    data = CSV_HEADER.rstrip() + ",setup\n" + VALID_ROW.rstrip() + ",पुलबैक 📈\n"
+    assert parse_trade_csv(data.encode())[0].setup == "पुलबैक 📈"
