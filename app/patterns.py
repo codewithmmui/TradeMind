@@ -22,6 +22,8 @@ TILT_MIN_LOSSES = 3
 
 
 class Pattern(StrEnum):
+    """Stable identifiers for the six supported behavior detectors."""
+
     REVENGE = "revenge_trading"
     OVERTRADING = "overtrading"
     EARLY_EXIT = "early_exit"
@@ -31,11 +33,14 @@ class Pattern(StrEnum):
 
     @property
     def label(self) -> str:
+        """Return the pattern name shown in dashboards and reports."""
         return self.value.replace("_", " ").capitalize()
 
 
 @dataclass(frozen=True)
 class Flag:
+    """The affected trade, event time, and measured evidence for one rule match."""
+
     pattern: Pattern
     trade_id: int
     occurred_at: datetime
@@ -213,6 +218,12 @@ def _exit_flags(closes: list[Trade]) -> list[Flag]:
 
 
 def detect_patterns(trades: list[Trade]) -> list[Flag]:
+    """Evaluate all six detectors against one journal with stable trade IDs.
+
+    Supply the full history so rolling baselines and streaks have prior context.
+    Entry and exit flags use their respective event times and sort consistently
+    by event time, trade ID, and pattern.
+    """
     entries = sorted(trades, key=lambda trade: (trade.opened_at, trade.trade_id))
     closes = sorted(trades, key=lambda trade: (trade.closed_at, trade.trade_id))
     flags = _entry_flags(entries, closes) + _overtrading_flags(entries) + _exit_flags(closes)

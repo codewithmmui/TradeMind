@@ -11,6 +11,8 @@ WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", 
 
 @dataclass(frozen=True)
 class EquityPoint:
+    """A point on the realized curve, with a zero starting point before any trade."""
+
     trade_id: int | None
     closed_at: datetime | None
     equity_paise: int
@@ -18,6 +20,8 @@ class EquityPoint:
 
 @dataclass(frozen=True)
 class Metrics:
+    """Closed-trade totals, ratios, and breakdowns for one journal."""
+
     trade_count: int = 0
     wins: int = 0
     losses: int = 0
@@ -39,6 +43,12 @@ class Metrics:
 
 
 def calculate_metrics(trades: list[Trade]) -> Metrics:
+    """Calculate realized metrics in paise, with close-time buckets in IST.
+
+    Trades need stable IDs for equity ordering. Holding durations are in seconds
+    and win rate is a fraction. Empty and unbounded ratios retain their distinct
+    representations so the dashboard can display them correctly.
+    """
     if not trades:
         return Metrics()
 

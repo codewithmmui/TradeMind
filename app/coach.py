@@ -9,6 +9,8 @@ from .patterns import Pattern, detect_patterns
 
 @dataclass(frozen=True)
 class Habit:
+    """A behavior pattern supported by the number of flags in the review week."""
+
     pattern: Pattern
     count: int
     description: str
@@ -16,6 +18,8 @@ class Habit:
 
 @dataclass(frozen=True)
 class WeeklyActivity:
+    """The local weekly aggregates used by both coach modes."""
+
     week_start: date
     week_end: date
     opened_trades: int
@@ -28,6 +32,8 @@ class WeeklyActivity:
 
 @dataclass(frozen=True)
 class WeeklyReport:
+    """The shared report contract for template and OpenAI-assisted coaching."""
+
     week_start: date
     week_end: date
     summary: str
@@ -78,6 +84,10 @@ BASELINE_RULE = (
 
 
 def week_start_for(trades: list[Trade], selected: date | None = None) -> date:
+    """Return the IST Monday for the selected date or latest activity.
+
+    In an empty journal with no selection, use the current IST week.
+    """
     if selected is None:
         selected = (
             max(trade.closed_at for trade in trades).astimezone(IST).date()
@@ -88,6 +98,11 @@ def week_start_for(trades: list[Trade], selected: date | None = None) -> date:
 
 
 def weekly_activity(trades: list[Trade], selected: date | None = None) -> WeeklyActivity:
+    """Summarize an IST week and rank up to three habits backed by flags.
+
+    Evaluate detectors on the full journal before filtering flag dates. Attribute
+    realized results by close date and break habit-count ties by detector order.
+    """
     start = week_start_for(trades, selected)
     end = start + timedelta(days=min(6, (date.max - start).days))
 
@@ -116,6 +131,7 @@ def weekly_activity(trades: list[Trade], selected: date | None = None) -> Weekly
 
 
 def template_report(activity: WeeklyActivity) -> WeeklyReport:
+    """Build a repeatable weekly summary and one concrete journaling rule."""
     if activity.closed_trades or activity.opened_trades:
         pnl = activity.net_pnl_paise
         amount = f"{'−' if pnl < 0 else ''}₹{abs(pnl) / 100:,.2f}"
