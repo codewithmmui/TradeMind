@@ -96,6 +96,10 @@
 
 **Commits.** [CSV and metrics edge cases](https://github.com/codewithmmui/TradeMind/commit/af33bf395bf30e8f910a79eae30ad9d9ff04a700), [detector boundaries, isolation, and demo integration](https://github.com/codewithmmui/TradeMind/commit/84613e5b3e5c04463e91e13c4e6333407c8ff868), [CI and browser smoke test](https://github.com/codewithmmui/TradeMind/commit/bb8a38753e9720ca8f2b6549b30728abbc090e81).
 
+**Browser CI verification.** The push workflow completed successfully, including the separate headless Chromium smoke test. The browser loaded the demo into its own journal, initialized all four Chart.js instances, read the tilt flag reason, and generated a weekly template report. [Successful CI run](https://github.com/codewithmmui/TradeMind/actions/runs/48964323368)
+
+**Pull request and review.** [PR #4](https://github.com/codewithmmui/TradeMind/pull/4) is open on `test/stage-4`. Codex review was requested. [Review request](https://github.com/codewithmmui/TradeMind/pull/4#issuecomment-7650107839)
+
 ## 5. Review
 
 Pending.
