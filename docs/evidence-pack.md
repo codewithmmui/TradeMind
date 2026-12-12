@@ -62,6 +62,20 @@
 
 **Core merged to main.** [Squash commit `b1d61eb9dc9a6b546d710038978c6b520fa32be0`](https://github.com/codewithmmui/TradeMind/commit/b1d61eb9dc9a6b546d710038978c6b520fa32be0)
 
+### Dashboard and weekly coach
+
+**Prompt used.** The Stage 3 follow-up requested a mobile-friendly Jinja2 and Chart.js dashboard, CSV upload page, manual trade form, and flagged-trade list on `feat/stage-3-ui-coach`. It also requested a weekly coach with template and OpenAI modes, a timeout, privacy limits, tests, and PR #3 with a Codex review request.
+
+**What Codex did.** Added four dashboard charts, journal forms, a filterable flagged-trade list with detector evidence, and a week picker for the coach. Both coach modes return a summary, up to three data-backed habits, and one concrete journaling rule.
+
+**Codex capabilities and models.** GPT-6 in the Codex workspace, using Git CLI, the GitHub connector, the OpenAI docs skill, Ruff, pytest, FastAPI TestClient, and Node.js chart checks. The app defaults to GPT-6 Luna for OpenAI-assisted reports and supports overriding the model through `OPENAI_MODEL`. Tests used a mocked provider. [Model docs](https://developers.openai.com/api/docs/models/gpt-6-luna)
+
+**Key decisions.** Serve pinned Chart.js assets locally. Rank and label habits in the application from weekly flag counts. Send only weekly trade totals, net P&L, and counts for ranked patterns on an explicit report request. Use the Responses API with `store: false` and an eight-second deadline. Return the deterministic report on timeout, API errors, refusals, and invalid output. [Responses API](https://developers.openai.com/api/reference/resources/responses/methods/create)
+
+**Verification.** All 33 tests passed with warnings treated as errors. Line coverage was 100% in both analytics and pattern detection. Ruff lint and formatting passed. Checked the four chart configurations and verified that the built wheel serves the seeded dashboard, Chart.js, and the coach page.
+
+**Commits.** [Dashboard and forms](https://github.com/codewithmmui/TradeMind/commit/7648edae29c06fe226465cf099c9b94670458e93), [template coach](https://github.com/codewithmmui/TradeMind/commit/a5812f9ff2a59c7f9e257628a9de86412e6a826f), [OpenAI and coach page](https://github.com/codewithmmui/TradeMind/commit/4a4c82c7000752bb131f8223121f44091ef16ee5), [package static assets](https://github.com/codewithmmui/TradeMind/commit/010c75e5490a5f99f89f77a6daf501613903e6b9).
+
 ## 4. Test
 
 Pending.
