@@ -9,7 +9,7 @@
 | [5. Review](#5-review) | Audited the full repository and fixed security, typing, performance, and accessibility issues. | Git CLI, GitHub connector, Codex PR review, mypy, Bandit, pip-audit, GitHub Actions | GPT-6 | [PR #5](https://github.com/codewithmmui/TradeMind/pull/5) · [Findings](review.md) |
 | [6. Document](#6-document) | Wrote the guides, captured the synthetic demo, documented public functions, and verified setup instructions. | Git CLI, GitHub connector, Playwright, Actions, Docker verification | GPT-6. The screenshots use the deterministic coach. | [Guides commit](https://github.com/codewithmmui/TradeMind/commit/d4e8083e28470ddf2e0df051d1197b15ef0d28b8) · [Screenshots commit](https://github.com/codewithmmui/TradeMind/commit/d57bed3523f5d047a55f85e1ac181b06662a938b) |
 
-The GitHub review receipts identify Codex review activity and the reviewed commit. They do not identify the review model.
+The model column identifies the Codex workspace model. GitHub review receipts identify the reviewed commit and review outcome.
 
 ## 1. Understand
 
@@ -131,7 +131,17 @@ The GitHub review receipts identify Codex review activity and the reviewed commi
 
 ## 6. Document
 
-Pending.
+**Prompt used.** The user asked for Stage 6 on `docs/stage-6`, including a rewritten README, four Playwright screenshots, an MIT licence, contribution and weekly-use guides, a changelog, public docstrings, verified commands and links, and a complete evidence pack through Stage 6.
+
+**What Codex did.** Wrote the README, [contributor guide](../CONTRIBUTING.md), [weekly user guide](user-guide.md), changelog, and AGENTS.md updates. Added the MIT licence and Docker recipe. Documented all eight public functions and properties across the analytics, detector, and coach modules. Captured and inspected the dashboard, flagged-trades list, weekly template-coach report, and 390-pixel mobile dashboard using a fresh synthetic demo. [Screenshots](screenshots)
+
+**Codex capabilities and model.** GPT-6 in the Codex workspace with Git CLI, the GitHub connector, official documentation, GitHub Actions, Playwright, and Docker command verification. The coach in the screenshots used its deterministic template.
+
+**Key decisions.** The five-command quickstart uses Python 3.12. The Docker recipe runs as a non-root user with a named SQLite volume. Documentation labels the deploy URL as pending. The verification run used a fresh clone, and the browser runner was pinned to Ubuntu 24.04 after an upstream package mirror returned HTTP 403.
+
+**Verification.** A clean GitHub clone started with the five README commands and served the 300-row demo. Playwright saved all four PNGs and the Chromium smoke test passed. The documented lint, format, pytest, mypy, Bandit, and pip-audit commands passed. The Docker build and named-volume run served the demo as UID 10001 and wrote a nonempty SQLite file under `/data`. The verification retried readiness after an initial connection reset. The temporary capture workflow was removed after the run. Relative files, Markdown anchors, external links, and both README CSV sample rows were checked. [Passing verification run](https://github.com/codewithmmui/TradeMind/actions/runs/48967686966)
+
+**Commits.** [Project guides](https://github.com/codewithmmui/TradeMind/commit/d4e8083e28470ddf2e0df051d1197b15ef0d28b8) · [Docker and MIT](https://github.com/codewithmmui/TradeMind/commit/1b403b163fe4390872f843dfb9e7b135da7237e7) · [Public API docstrings](https://github.com/codewithmmui/TradeMind/commit/61874f8a3db0273d81f4aefc77a369538cf5ba92) · [Playwright screenshots](https://github.com/codewithmmui/TradeMind/commit/d57bed3523f5d047a55f85e1ac181b06662a938b)
 
 ## 7. Ship
 
