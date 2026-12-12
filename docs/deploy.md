@@ -30,4 +30,6 @@ Push a version tag matching a heading in the root [changelog](../CHANGELOG.md) f
 
 Maintainers can also use **Actions → Release → Run workflow** on `main` and enter the same version tag. This creates the tag for the selected `main` commit and publishes it in the same run.
 
+For a release without Actions dashboard access, push a commit to `main` with the exact subject `release: vMAJOR.MINOR.PATCH` and a matching changelog heading. The workflow creates the tag for that commit and publishes it in the same run.
+
 For the first publish, open the package's **Package settings**, choose **Change visibility → Public**, and verify that Docker can pull it without signing in. GitHub starts new GHCR packages as private. [GitHub package visibility](https://docs.github.com/en/packages/learn-github-packages/configuring-a-packages-access-control-and-visibility)

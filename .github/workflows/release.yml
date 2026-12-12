@@ -2,6 +2,8 @@ name: Release
 
 on:
   push:
+    branches:
+      - main
     tags:
       - "v*"
   workflow_dispatch:
@@ -12,10 +14,14 @@ on:
         type: string
 
 concurrency:
-  group: release-${{ inputs.tag || github.ref_name }}
+  group: release-${{ inputs.tag || github.ref }}
 
 jobs:
   publish:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.ref_type == 'tag' ||
+      startsWith(github.event.head_commit.message, 'release: v')
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -23,29 +29,36 @@ jobs:
       packages: write
     env:
       IMAGE: ghcr.io/codewithmmui/trademind
-      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+      RELEASE_REF: ${{ inputs.tag || github.ref_name }}
+      HEAD_MESSAGE: ${{ github.event.head_commit.message }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Extract release notes
         run: |
-          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "Use a version tag in vMAJOR.MINOR.PATCH format."
-            exit 1
-          fi
           if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$GITHUB_REF" != refs/heads/main ]]; then
             echo "Run manual releases on main."
             exit 1
           fi
-          awk -v heading="## $RELEASE_TAG" '
+          release_tag="$RELEASE_REF"
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main ]]; then
+            subject=${HEAD_MESSAGE%%$'\n'*}
+            release_tag=${subject#release: }
+          fi
+          if [[ ! "$release_tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Use a version tag in vMAJOR.MINOR.PATCH format."
+            exit 1
+          fi
+          awk -v heading="## $release_tag" '
             $0 == heading { found = 1; next }
             found && /^## / { exit }
             found { print; if (NF) has_notes = 1 }
             END { if (!has_notes) exit 1 }
           ' CHANGELOG.md > "$RUNNER_TEMP/release-notes.md"
-      - name: Create the tag for a manual release
-        if: github.event_name == 'workflow_dispatch'
+          printf 'RELEASE_TAG=%s\n' "$release_tag" >> "$GITHUB_ENV"
+      - name: Create the tag when releasing from main
+        if: github.ref_type == 'branch'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -70,7 +83,7 @@ jobs:
           trap 'docker logs "$container"; docker rm -f "$container" >/dev/null' EXIT
           base_url=http://127.0.0.1:18080
           curl --fail --silent --show-error --retry 15 --retry-delay 2 \
-            --retry-connrefused --max-time 5 "$base_url/healthz" | jq -e '.status == "ok"'
+            --retry-all-errors --max-time 5 "$base_url/healthz" | jq -e '.status == "ok"'
           curl --fail --silent --show-error "$base_url/api/analytics" |
             jq -e '.metrics.trade_count == 300'
           curl --fail --silent --show-error "$base_url/" > "$RUNNER_TEMP/dashboard.html"
