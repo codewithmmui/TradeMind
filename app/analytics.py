@@ -1,5 +1,6 @@
 from dataclasses import dataclass, field
 from datetime import datetime
+from typing import cast
 
 import pandas as pd
 
@@ -83,16 +84,19 @@ def calculate_metrics(trades: list[Trade]) -> Metrics:
         average_holding_seconds=float(frame["holding"].mean()),
         equity_curve=tuple(curve),
         pnl_by_weekday={
-            WEEKDAYS[day]: int(value)
+            WEEKDAYS[cast(int, day)]: int(value)
             for day, value in frame.groupby("weekday")["pnl"].sum().items()
         },
         pnl_by_hour={
-            int(hour): int(value) for hour, value in frame.groupby("hour")["pnl"].sum().items()
+            cast(int, hour): int(value)
+            for hour, value in frame.groupby("hour")["pnl"].sum().items()
         },
         pnl_by_symbol={
-            symbol: int(value) for symbol, value in frame.groupby("symbol")["pnl"].sum().items()
+            cast(str, symbol): int(value)
+            for symbol, value in frame.groupby("symbol")["pnl"].sum().items()
         },
         pnl_by_setup={
-            setup: int(value) for setup, value in frame.groupby("setup")["pnl"].sum().items()
+            cast(str, setup): int(value)
+            for setup, value in frame.groupby("setup")["pnl"].sum().items()
         },
     )

@@ -21,7 +21,7 @@ from .analytics import calculate_metrics
 from .coach import WeeklyReport, week_start_for, weekly_activity
 from .csv_import import MAX_CSV_BYTES, TradeCSVError, parse_trade_csv
 from .db import (
-    DEMO_TOKEN_HASH,
+    DEMO_JOURNAL_KEY,
     create_database_engine,
     demo_trades,
     initialize_database,
@@ -73,7 +73,7 @@ def personal_journal(session: Session, request: Request) -> int | None:
 def visible_journal(session: Session, request: Request) -> tuple[int | None, bool]:
     owner = personal_journal(session, request)
     if owner is None:
-        return journal_id(session, DEMO_TOKEN_HASH), True
+        return journal_id(session, DEMO_JOURNAL_KEY), True
     return owner, False
 
 
@@ -119,7 +119,7 @@ def create_app(database_path: Path | None = None, *, live_demo: bool | None = No
     app = FastAPI(title="TradeMind", lifespan=lifespan)
     app.mount("/static", StaticFiles(directory=APP_PATH / "static"), name="static")
 
-    def render(request: Request, name: str, status_code: int = 200, **context) -> Response:
+    def render(request: Request, name: str, status_code: int = 200, **context: object) -> Response:
         return TEMPLATES.TemplateResponse(
             request=request,
             name=name,

@@ -1,7 +1,7 @@
 from bisect import bisect_left, bisect_right, insort
 from collections import deque
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from enum import StrEnum
 from itertools import groupby
 from math import ceil
@@ -129,7 +129,7 @@ def _entry_flags(entries: list[Trade], closes: list[Trade]) -> list[Flag]:
 
 def _overtrading_flags(entries: list[Trade]) -> list[Flag]:
     flags = []
-    history = deque()
+    history: deque[tuple[date, int]] = deque()
     for day, group in groupby(entries, key=lambda trade: trade.opened_at.astimezone(IST).date()):
         todays_trades = list(group)
         while history and history[0][0] < day - BASELINE_WINDOW:
