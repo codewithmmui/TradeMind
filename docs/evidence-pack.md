@@ -26,7 +26,15 @@
 
 ## 2. Plan
 
-Pending.
+**What Codex did.** Wrote [the implementation plan](plan.md), covering the milestones, architecture, data model, metric conventions, six detector rules, coaching modes, deployment, and verification.
+
+**Prompt used.** The original brief specified “Stage 2 (Plan): write docs/plan.md with milestones, architecture and the data model before writing code.” The follow-up asked Codex to publish Stage 1 and “Then continue with Stage 2 as planned.”
+
+**Codex capabilities and model.** GPT-6 in the Codex workspace, with Git CLI, the GitHub connector for repository inspection, workspace editing, and web research on Render and OpenAI behavior.
+
+**Key decisions.** Normalize trade times to UTC and use IST for reporting. Compare sizes by INR entry notional and document detector boundaries and baselines as defaults. Keep each browser journal scoped to its own records. Use numerical aggregates in the optional coaching API request. Keep the free Render deployment and disclose SQLite's ephemeral storage there.
+
+**Commits and pull requests.** Plan changes are tracked on the [`docs/stage-2-plan` branch](https://github.com/codewithmmui/TradeMind/tree/docs/stage-2-plan).
 
 ## 3. Build
 
