@@ -56,7 +56,9 @@
 
 **Commits.** [App, storage, and CSV](https://github.com/codewithmmui/TradeMind/commit/052eddf9f8e93b4f01ea9d1db98765abc56884c1), [metrics and tests](https://github.com/codewithmmui/TradeMind/commit/8bc14883da6f739be7ca1b2c86dc3b2f9d25bb1c), [detectors and tests](https://github.com/codewithmmui/TradeMind/commit/ebcb2166379e0b3b6db373b607d0061afc1027bb), [analytics endpoint and UI](https://github.com/codewithmmui/TradeMind/commit/631ac7e0f2d4fda773cec1c4b4c74d0aa863a62b).
 
-**Pull request and review.** [PR #2](https://github.com/codewithmmui/TradeMind/pull/2) is open. Codex review was requested and findings are pending. [Review request](https://github.com/codewithmmui/TradeMind/pull/2#issuecomment-7649764480)
+**Core review.** Codex completed its review of `6c00c5c` and reported no findings. The PR had no inline review threads. [PR #2](https://github.com/codewithmmui/TradeMind/pull/2) · [Review receipt](https://github.com/codewithmmui/TradeMind/pull/2#issuecomment-7649783022)
+
+**Pre-merge fix.** Updated the development dependencies to use Starlette's supported HTTPX2 TestClient backend. All 17 tests passed with warnings treated as errors. [TestClient fix](https://github.com/codewithmmui/TradeMind/commit/eae5c9d6d61e74158d93fccf2c73fc96952b41ea)
 
 ## 4. Test
 
