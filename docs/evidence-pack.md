@@ -1,0 +1,53 @@
+# TradeMind Codex evidence pack
+
+## 1. Understand
+
+**What Codex did.** Inspected the empty workspace and translated the project brief into a problem statement, user definition, and acceptance criteria.
+
+**Prompt used.** The project brief began, “You are my engineering partner for the ‘Build with Codex: One-Month Challenge’.” The stage instruction was “Stage 1 (Understand): restate the problem, users and success criteria.” The user ended with “Start with Stage 1 now.” The brief supplied the NSE scope, analytics and coaching requirements, technology stack, data policy, and release workflow.
+
+**Codex capabilities and model.** GPT-6 in the Codex workspace, with shell inspection and workspace file editing.
+
+**Problem and users.** Retail swing traders in Indian equities on the NSE need a way to review closed trades across symbols, setups, and time periods. Reviewing trades one at a time can hide repeated habits such as reopening positions after losses, trading unusually often, exiting winners early, holding losers longer than winners, and increasing size during losing streaks. TradeMind should show traders the trades behind each finding so they can decide which habit to work on during their next weekly review.
+
+**Success criteria.**
+
+- A trader can upload a CSV, enter trades manually, or click **Load demo data** to explore about 300 synthetic trades with planted patterns. The public repository contains synthetic data and an environment-variable template, with no real brokerage or customer data, employer code, or credentials. The app is for analysis and journaling and displays “Educational tool, not financial advice.”
+- The dashboard shows win rate, average win and loss, expectancy, profit factor, maximum drawdown, average holding time, and P&L by weekday, hour, symbol, and setup. On mobile and desktop, it shows the equity curve, weekday P&L, pattern counts, and flagged trades with individual reasons.
+- The detectors expose rules a trader can understand and a test can verify. They cover revenge trading within 30 minutes of a loss at equal or greater size, daily trade counts above a threshold tied to the trader’s median, winners closed well before their planned targets, unusually long holds on losers relative to winners, size increases after a losing streak, and continued trading after at least three consecutive losses.
+- The weekly coach explains the week in plain language, identifies up to three habits supported by the week’s data, and gives one concrete rule for the following week. It uses the OpenAI API when configured and deterministic coaching when no key is set.
+- Hand-built pytest fixtures verify every metric and detector, and FastAPI TestClient covers the app’s HTTP entry points. Analytics and pattern detection meet at least 80% test coverage. Ruff, the full suite, the Docker build, and coach runs with and without an API key are checked before shipping.
+- A public open-source GitHub repository provides the README with screenshots and a Mermaid diagram, AGENTS.md, this evidence pack, a changelog, and a tagged `v1.0.0` release. The Render deployment provides a live public URL. GitHub Actions checks lint and tests on every push and pull request, and a weekly workflow analyzes the sample CSV and uploads the report.
+- Conventional commits record meaningful changes. Feature branches and pull requests capture major features, with `@codex review` requests and documented findings and fixes for each PR.
+
+**Key decisions.** Treat demo data as the public walkthrough and keep findings traceable to trades. Carry the exact definition of position size, threshold formulas, how missing planned targets affect analysis, and trading timestamp conventions into Stage 2. Use up to three evidence-backed habits when a week supports fewer than three findings.
+
+**Commits and pull requests.** Stage 1 goes directly to `main` as requested. A follow-up commit records the published Stage 1 commit hash.
+
+## 2. Plan
+
+Pending.
+
+## 3. Build
+
+Pending.
+
+## 4. Test
+
+Pending.
+
+## 5. Review
+
+Pending.
+
+## 6. Document
+
+Pending.
+
+## 7. Ship
+
+Pending.
+
+## 8. Automate
+
+Pending.
