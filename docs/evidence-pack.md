@@ -26,7 +26,19 @@
 
 ## 2. Plan
 
-Pending.
+**What Codex did.** Wrote [the implementation plan](plan.md), covering the milestones, architecture, data model, metric conventions, six detector rules, coaching modes, deployment, and verification.
+
+**Prompt used.** The original brief specified “Stage 2 (Plan): write docs/plan.md with milestones, architecture and the data model before writing code.” The follow-up asked Codex to publish Stage 1 and “Then continue with Stage 2 as planned.”
+
+**Codex capabilities and model.** GPT-6 in the Codex workspace, with Git CLI, the GitHub connector for repository inspection and pull request actions, workspace editing, and web research on Render and OpenAI behavior.
+
+**Key decisions.** Normalize trade times to UTC and use IST for reporting. Compare sizes by INR entry notional and document detector boundaries and baselines as defaults. Keep each browser journal scoped to its own records. Use numerical aggregates in the optional coaching API request. Keep the free Render deployment and disclose SQLite's ephemeral storage there.
+
+**Commits and pull requests.** [Stage 2 commit `7084668739316b15c7592c84263244feafb1a091`](https://github.com/codewithmmui/TradeMind/commit/7084668739316b15c7592c84263244feafb1a091), [PR #1](https://github.com/codewithmmui/TradeMind/pull/1).
+
+**Review.** Codex completed the review of `7084668` with no findings to fix or dispute. [Review receipt](https://github.com/codewithmmui/TradeMind/pull/1#issuecomment-7649623475)
+
+**Pre-merge follow-up.** The user asked for AGENTS.md, review triage, and a usable demo after free Render resets. Codex added the agent guide and documented idempotent startup seeding into a shared synthetic journal plus a visible temporary-upload notice. [Agent guide commit](https://github.com/codewithmmui/TradeMind/commit/06c2aa5)
 
 ## 3. Build
 
