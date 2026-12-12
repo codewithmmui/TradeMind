@@ -104,7 +104,15 @@
 
 ## 5. Review
 
-Pending.
+**Prompt used.** The user requested a full-repository review on `review/stage-5` covering security, type checking and code quality, detector and metric correctness, a 5,000-trade benchmark, and accessibility. The user also requested automated audit gates, a findings table, PR #5, and a Codex review request.
+
+**What Codex found.** The upload trusted the enclosing media type and setup labels accepted formula prefixes. Default validation errors could reflect submitted values, and the app lacked response security headers. Long loss streaks rebuilt the median repeatedly. The skip link and flagged-trade scroller needed focus handling, the charts needed text descriptions, and control boundaries were low contrast. [Full review, dispositions, and fix commits](review.md)
+
+**What the tools found.** Bandit initially reported two production assertions, the shared demo sentinel, and the seeded synthetic fixture generator. The assertions were replaced, the sentinel was clarified, and the fixture generator received a line-specific justification. Mypy reported 14 issues initially and passed after fixes. pip-audit reported no known vulnerabilities in CI. [Audit and test workflow](https://github.com/codewithmmui/TradeMind/actions/runs/48965495685)
+
+**Codex capabilities and model.** GPT-6 in the Codex workspace, using Git CLI, the GitHub connector, shell inspection, official security and accessibility references, pytest, TestClient, Playwright, mypy, Bandit, pip-audit, and GitHub Actions.
+
+**Verification and decisions.** The 5,000-trade mixed workload took 0.479 seconds end to end and the loss-streak workload dropped from 4.805 to 0.509 seconds. The five-trade metrics matched the hand calculation, and all six detector rules matched the Stage 2 plan. The unit and integration suite passed 112 tests at 99.10% overall line coverage. The CI workflow now runs all three review tools on pushes and PRs.
 
 ## 6. Document
 
