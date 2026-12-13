@@ -1,5 +1,7 @@
 # TradeMind · AI Trading Journal Coach
 
+[Live demo](https://trademind-hily.onrender.com)
+
 [![CI](https://github.com/codewithmmui/TradeMind/actions/workflows/ci.yml/badge.svg)](https://github.com/codewithmmui/TradeMind/actions/workflows/ci.yml)
 
 TradeMind is an open-source journal for retail swing traders in NSE equities. Import a CSV or enter closed trades by hand to see realized performance, spot recurring behavior with six transparent detectors, and turn a weekly review into one concrete journaling rule. The app works without an API key and comes with 300 synthetic trades to explore.
@@ -154,17 +156,13 @@ The browser smoke test starts its own local server and isolated database. To ref
 
 ### Render demo setup
 
-The live URL is **PENDING – owner deploys on Render**. The repository includes a Blueprint for a free Docker web service. Follow the [deployment guide](docs/deploy.md#deploy-on-render) to connect it and optionally enable OpenAI coaching.
+The [live demo](https://trademind-hily.onrender.com) runs on Render. The repository includes a Blueprint for a free Docker web service. Follow the [deployment guide](docs/deploy.md#deploy-on-render) to connect it and optionally enable OpenAI coaching.
 
 ## Automation
 
 **Weekly synthetic report** runs on Mondays at 09:00 IST (03:30 UTC). In GitHub Actions, choose **Weekly synthetic report → Run workflow** to run it on demand. The report covers the latest week in the sample CSV, appears in the job summary, and can be downloaded as a Markdown artifact. To generate the same report from the quickstart checkout, run `.venv/bin/python -m sample_data.weekly_report`.
 
-The daily health check skips until the owner sets the `LIVE_URL` Actions repository variable to the deployed service's base URL. A failed `/healthz` probe opens an issue unless an outage issue is already open. Dependabot checks pip, GitHub Actions, and Docker weekly.
-
-## Roadmap
-
-- Deploy the public Render demo and add its URL.
+The daily health check uses the `LIVE_URL` Actions repository variable to probe the deployed Render demo. A failed `/healthz` probe opens an issue unless an outage issue is already open. Dependabot checks pip, GitHub Actions, and Docker weekly.
 
 [User guide](docs/user-guide.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Codex evidence](docs/evidence-pack.md)
 
